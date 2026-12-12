@@ -75,8 +75,8 @@ label{display:block;font-weight:600;margin:12px 0 6px}
   <p class="note" id="gpsTxt">המיקום נקלט אוטומטית אחרי בחירת סוג</p>
 
   <h2>3. תמונה (רשות)</h2>
-  <div class="row"><button class="btn2" id="camBtn">📷 צלם / בחר תמונה</button></div>
-  <input type="file" id="cam" accept="image/*" hidden>
+  <div class="row"><button class="btn2" id="camBtn">📷 צלם</button><button class="btn2" id="galBtn">🖼 מהגלריה</button></div>
+  <input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" hidden>
   <img id="prev" alt="תמונה מצורפת" hidden>
 
   <h2>4. פרטים</h2>
@@ -212,7 +212,8 @@ function getGps(){
 $('#gps').addEventListener('click', getGps);
 
 $('#camBtn').addEventListener('click', () => $('#cam').click());
-$('#cam').addEventListener('change', async e => {
+$('#galBtn').addEventListener('click', () => $('#gal').click());
+['#cam','#gal'].forEach(id => $(id).addEventListener('change', async e => {
  const f = e.target.files[0]; if (!f) return;
  const img = new Image(); img.src = URL.createObjectURL(f);
  try { await img.decode(); } catch (x) { return; }
@@ -221,8 +222,8 @@ $('#cam').addEventListener('change', async e => {
  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
  st.photoUrl = c.toDataURL('image/jpeg', .75);
  c.toBlob(b => { st.photo = new File([b], 'mifga.jpg', {type:'image/jpeg'}); }, 'image/jpeg', .75);
- $('#prev').src = st.photoUrl; $('#prev').hidden = false; $('#camBtn').textContent = '📷 החלף תמונה';
-});
+ $('#prev').src = st.photoUrl; $('#prev').hidden = false; $('#camBtn').textContent = '📷 צלם שוב';
+}));
 
 $('#urg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press('#urg button', b); st.urg = b.dataset.v; });
 
@@ -243,7 +244,7 @@ function waText(){
 function resetForm(){
  press('#types button', null); press('#urg button', $('#urg button')); st.urg = 'רגיל';
  Object.assign(st, {type:null, lat:null, lon:null, acc:null, photo:null, photoUrl:null});
- $('#txt').value = ''; $('#prev').hidden = true; $('#camBtn').textContent = '📷 צלם / בחר תמונה';
+ $('#txt').value = ''; $('#prev').hidden = true; $('#camBtn').textContent = '📷 צלם';
  $('#gps').classList.remove('ok'); $('#gps').textContent = '📍 קבל מיקום';
  $('#gpsTxt').textContent = 'המיקום נקלט אוטומטית אחרי בחירת סוג';
  $('#send').disabled = true;
