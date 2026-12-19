@@ -6,13 +6,14 @@
 <meta name="theme-color" content="#2f5d2a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>גד"ש מעוז חיים · דיווח מפגעים</title>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<title>גד"ש מעוז חיים · דיווח ומשימות</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#141a12);--card:light-dark(#fff,#1f281c);--ink:light-dark(#1c2418,#eef0e8);--mut:light-dark(#5d6656,#a7b09f);--g:#2f5d2a;--acc:#d9822b;--red:#c0392b;--line:light-dark(#ddd8c8,#334030)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
-button,input,textarea{font:inherit;font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Sarabun,Arial,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+html[lang=th] body{font-family:Sarabun,Heebo,Arial,sans-serif}
+button,input,textarea,select{font:inherit;font-size:16px}
 button{cursor:pointer;border:0;border-radius:12px;min-height:48px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
@@ -21,142 +22,173 @@ button{cursor:pointer;border:0;border-radius:12px;min-height:48px}
 </head>
 <body>
 <style>
-header{background:var(--g);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 0;position:sticky;top:0;z-index:5}
-.top{display:flex;align-items:center;gap:12px}
-header h1{margin:0;font-size:22px;line-height:1.1;font-weight:800;flex:1}
+header{background:var(--g);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 0;position:sticky;top:0;z-index:1000}
+.top{display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:21px;line-height:1.1;font-weight:800;flex:1}
 header small{display:block;font-weight:400;font-size:14px;opacity:.85}
-#gear{background:rgba(255,255,255,.15);color:#fff;width:48px;font-size:22px}
-nav{display:flex;margin-top:10px}
-nav button{flex:1;background:none;color:#fff;opacity:.7;border-radius:0;border-bottom:4px solid transparent;font-weight:600}
+.hb{background:rgba(255,255,255,.15);color:#fff;min-width:48px;padding:0 10px;font-size:15px;font-weight:600}
+nav{display:flex;margin-top:8px}
+nav button{flex:1;background:none;color:#fff;opacity:.7;border-radius:0;border-bottom:4px solid transparent;font-weight:600;font-size:15px;padding:0 4px}
 nav button[aria-selected=true]{opacity:1;border-color:var(--acc)}
+nav b{display:inline-block;min-width:20px;margin-inline-start:4px;background:var(--acc);border-radius:999px;font-size:12px;padding:0 5px}
 main{max-width:680px;margin:0 auto;padding:16px}
 h2{font-size:17px;margin:22px 0 10px}
-.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.types button{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;min-height:104px;text-align:center}
-.types svg{width:38px;height:38px}
-.types button[aria-pressed=true]{border-color:var(--g);background:var(--g);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid button{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:600;min-height:104px;text-align:center;line-height:1.25}
+.grid svg{width:36px;height:36px}
+.grid button[aria-pressed=true]{border-color:var(--g);background:var(--g);color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .btn2{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:0 16px;flex:1;font-weight:600}
 .btn2.ok{border-color:var(--g);color:var(--g)}
+.big{width:100%;background:#1f8f4c;color:#fff;font-size:19px;font-weight:800;min-height:58px;margin-top:20px}
+.big:disabled{opacity:.45}
 .note{color:var(--mut);font-size:14px;margin:6px 0 0}
-textarea,input[type=text],input[type=tel],input[type=url]{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:12px}
+textarea,input[type=text],input[type=password],select{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:12px}
 textarea{min-height:90px;resize:vertical}
-#prev{margin-top:10px;max-width:100%;border-radius:12px;max-height:260px}
-.urg{display:flex;gap:10px}
-.urg button{flex:1;background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:600}
-.urg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-#send{width:100%;background:#1f8f4c;color:#fff;font-size:19px;font-weight:800;min-height:58px;margin-top:22px}
-#send:disabled{opacity:.45}
-#msg{min-height:22px;margin-top:10px;font-weight:600;text-align:center}
-dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(92vw,440px);padding:20px}
-dialog::backdrop{background:rgba(0,0,0,.5)}
-label{display:block;font-weight:600;margin:12px 0 6px}
-.chk{display:flex;align-items:center;gap:10px;font-weight:400}
-.chk input{width:22px;height:22px}
-</style>
-
-<header>
-  <div class="top">
-    <h1>גד"ש מעוז חיים<small id="sub">דיווח מפגעים בשטח</small></h1>
-    <button id="gear" aria-label="הגדרות">⚙</button>
-  </div>
-  <nav role="tablist">
-    <button role="tab" data-v="report" aria-selected="true">דיווח חדש</button>
-    <button role="tab" data-v="tasks" aria-selected="false">משימות</button>
-  </nav>
-</header>
-
-<main id="vReport">
-  <h2>1. מה מצאת?</h2>
-  <div class="types" id="types"></div>
-
-  <h2>2. מיקום</h2>
-  <div class="row"><button class="btn2" id="gps">📍 קבל מיקום</button></div>
-  <p class="note" id="gpsTxt">המיקום נקלט אוטומטית אחרי בחירת סוג</p>
-
-  <h2>3. תמונה (רשות)</h2>
-  <div class="row"><button class="btn2" id="camBtn">📷 צלם</button><button class="btn2" id="galBtn">🖼 מהגלריה</button></div>
-  <input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" hidden>
-  <img id="prev" alt="תמונה מצורפת" hidden>
-
-  <h2>4. פרטים</h2>
-  <textarea id="txt" placeholder="למשל: ליד הקו הצפוני, כ-3 צינורות"></textarea>
-  <label>דחיפות</label>
-  <div class="urg" id="urg">
-    <button aria-pressed="true" data-v="רגיל">רגיל</button>
-    <button aria-pressed="false" data-v="דחוף">דחוף</button>
-  </div>
-
-  <button id="send" disabled>שלח דיווח</button>
-  <div id="msg" role="status"></div>
-</main>
-
-<style>
-.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.cats button{background:var(--card);border:2px solid var(--line);color:var(--ink);padding:12px 8px;font-weight:600;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;line-height:1.25}
-.cats svg{width:32px;height:32px}
-.cats b{font-size:28px;line-height:1;color:var(--acc);font-weight:800}
-.cats .z b{color:var(--mut);font-weight:600}
-.cats .all{grid-column:1/-1;min-height:64px;flex-direction:row;gap:12px;background:var(--g);border-color:var(--g);color:#fff}
-.cats .all b{color:#fff}
-#catHead{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-#back{background:var(--card);border:2px solid var(--line);color:var(--ink);padding:0 14px;font-weight:600}
-#catHead h2{margin:0;font-size:19px;flex:1}
-.bar{display:flex;gap:10px;align-items:center;margin:12px 0}
-.bar .seg{display:flex;flex:1;border:2px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{flex:1;border-radius:0;background:var(--card);color:var(--ink);min-height:44px;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#reload{background:var(--card);border:2px solid var(--line);color:var(--ink);width:48px;font-size:20px}
+.prev{margin-top:10px;max-width:100%;border-radius:12px;max-height:240px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border-radius:0;background:var(--card);color:var(--ink);min-height:46px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.msg{min-height:22px;margin-top:10px;font-weight:600;text-align:center}
+.empty{text-align:center;color:var(--mut);padding:26px 0}
 .task{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--g);border-radius:12px;padding:12px;margin-bottom:10px}
 .task.u{border-inline-start-color:var(--red)}
 .task.d{opacity:.6}
 .task h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tag{font-size:12px;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px}
+.tag{font-size:12px;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px;font-weight:600}
+.tag.w{background:var(--g)}
 .meta{color:var(--mut);font-size:14px}
 .task p{margin:6px 0}
-.task img{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:6px}
+.task img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:6px}
 .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.acts a,.acts button{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;padding:0 10px}
-.acts a{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
-.acts .done{background:var(--g);color:#fff}
-.acts .reopen{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
-#empty{text-align:center;color:var(--mut);padding:30px 0}
+.acts a,.acts button{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;padding:0 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.acts .pri{background:var(--g);color:#fff;border-color:var(--g)}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(94vw,460px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+label{display:block;font-weight:600;margin:12px 0 6px}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.names button{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:600;min-height:46px;line-height:1.15;font-size:15px}
+.names button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
 </style>
-<main id="vTasks" hidden>
-  <div class="cats" id="cats"></div>
-  <div id="catHead" hidden><button id="back">→ כל הקטגוריות</button><h2 id="catTitle"></h2></div>
-  <div class="bar">
-    <div class="seg" id="stat">
-      <button aria-pressed="true" data-v="פתוח">פתוחות</button>
-      <button aria-pressed="false" data-v="בוצע">בוצעו</button>
-    </div>
-    <button id="reload" aria-label="רענן">↻</button>
+
+<header>
+  <div class="top">
+    <h1>גד"ש מעוז חיים<small id="sub"></small></h1>
+    <button class="hb" id="langBtn" aria-label="שפה / ภาษา">ไทย</button>
+    <button class="hb" id="gear" aria-label="הגדרות">⚙</button>
   </div>
-  <div id="list"></div>
-  <div id="empty" hidden></div>
+  <nav role="tablist">
+    <button role="tab" data-v="report" data-t="tab_report"></button>
+    <button role="tab" data-v="mine"><span data-t="tab_mine"></span><b id="mineN" hidden></b></button>
+    <button role="tab" data-v="manage" id="tabManage" hidden>ניהול</button>
+  </nav>
+</header>
+
+<!-- ===== דיווח ===== -->
+<main id="vReport">
+  <h2 data-t="q1"></h2>
+  <div class="grid" id="types"></div>
+  <h2 data-t="q2"></h2>
+  <div class="row"><button class="btn2" id="gps" data-t="gps"></button></div>
+  <p class="note" id="gpsTxt" data-t="gps_hint"></p>
+  <h2 data-t="q3"></h2>
+  <div class="row"><button class="btn2" id="camBtn" data-t="cam"></button><button class="btn2" id="galBtn" data-t="gal"></button></div>
+  <input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" hidden>
+  <img id="prev" class="prev" alt="" hidden>
+  <h2 data-t="q4"></h2>
+  <textarea id="txt" data-tp="ph_notes"></textarea>
+  <label data-t="urg"></label>
+  <div class="seg" id="urg"><button aria-pressed="true" data-v="רגיל" data-t="normal"></button><button aria-pressed="false" data-v="דחוף" data-t="urgent"></button></div>
+  <button id="send" class="big" disabled data-t="send"></button>
+  <div class="msg" id="msg" role="status"></div>
 </main>
 
-<dialog id="dlg">
-  <h2 style="margin-top:0">הגדרות</h2>
-  <label for="nm">השם שלך (יופיע בדיווח)</label>
-  <input type="text" id="nm">
-  <label class="chk"><input type="checkbox" id="wa"> לשלוח גם הודעת וואטסאפ אחרי כל דיווח</label>
-  <label for="ph">טלפון לוואטסאפ (רביב)</label>
-  <input type="tel" id="ph" placeholder="050-1234567" inputmode="tel">
-  <label for="url">כתובת השרת (Apps Script)</label>
-  <input type="url" id="url" placeholder="https://script.google.com/macros/s/…/exec" dir="ltr">
-  <div class="row" style="margin-top:18px">
-    <button class="btn2 ok" id="save">שמור</button>
-    <button class="btn2" id="cls">סגור</button>
+<!-- ===== המשימות שלי ===== -->
+<main id="vMine" hidden>
+  <h2 style="margin-top:4px" data-t="mine_title"></h2>
+  <div id="mineList"></div>
+  <button class="big" id="startRun" data-t="start" hidden></button>
+  <h2 data-t="free_title"></h2>
+  <div id="freeList"></div>
+</main>
+
+<!-- ===== ביצוע / מסלול ===== -->
+<style>
+#vRun{padding:0;max-width:none}
+#map{height:46vh;min-height:260px;background:#2a3326}
+.leaflet-container{font:inherit}
+#runCard{max-width:680px;margin:0 auto;padding:14px 16px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;background:#1f8f4c;width:0}
+#runDist{font-size:34px;font-weight:800;line-height:1.1}
+#runType{font-size:19px;font-weight:800;margin:4px 0}
+.donebig{background:#1f8f4c;color:#fff;font-weight:800;font-size:19px}
+</style>
+<main id="vRun" hidden>
+  <div id="map"></div>
+  <div id="runCard">
+    <div class="prog"><i id="progBar"></i></div>
+    <div class="meta" id="runCount"></div>
+    <div id="runBody"></div>
   </div>
+</main>
+
+<!-- ===== ניהול ===== -->
+<style>
+.tiles button{min-height:112px}
+.tiles b{font-size:28px;line-height:1;color:var(--acc);font-weight:800}
+.tiles .z b{color:var(--mut);font-weight:600}
+.tiles small{color:var(--mut);font-size:13px;font-weight:400}
+.tiles .all{grid-column:1/-1;min-height:62px;flex-direction:row;gap:12px;background:var(--g);border-color:var(--g);color:#fff}
+.tiles .all b,.tiles .all small{color:#fff}
+.mhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mhead h2{margin:0;flex:1}
+.chk{width:26px;height:26px;flex:none;accent-color:var(--g)}
+#assignBar{position:sticky;bottom:0;background:var(--card);border-top:2px solid var(--g);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:900}
+#assignBar select{flex:1 1 140px;width:auto}
+#assignBar .go{background:var(--g);color:#fff;font-weight:800;padding:0 18px}
+</style>
+<main id="vManage" hidden>
+  <div id="pinBox" hidden>
+    <h2 style="margin-top:4px">כניסה לניהול</h2>
+    <input type="password" id="pin" inputmode="numeric" placeholder="קוד מנהל">
+    <button class="big" id="pinGo">כניסה</button>
+    <div class="msg" id="pinMsg"></div>
+  </div>
+  <div id="mBody">
+    <div id="mGrid" class="grid tiles"></div>
+    <div id="mCat" hidden>
+      <div class="mhead"><button class="btn2" id="mBack" style="flex:none">→ קטגוריות</button><h2 id="mTitle"></h2><button class="btn2" id="mReload" style="flex:none;width:48px;padding:0" aria-label="רענן">↻</button></div>
+      <div class="seg" id="mStat"><button aria-pressed="true" data-v="פתוח">פתוחות</button><button aria-pressed="false" data-v="בוצע">בוצעו</button></div>
+      <div class="row" style="margin:10px 0"><button class="btn2" id="selFree">בחר את כל הלא-משובצות</button><button class="btn2" id="selNone" style="flex:none">נקה</button></div>
+      <div id="mList"></div>
+    </div>
+    <div class="empty" id="mEmpty" hidden></div>
+  </div>
+</main>
+<div id="assignBar" hidden>
+  <strong id="selN"></strong>
+  <select id="toWho" aria-label="שבץ לעובד"></select>
+  <button class="go" id="assignGo">שלח</button>
+</div>
+
+<dialog id="dlg">
+  <h2 style="margin-top:0" data-t="who"></h2>
+  <div class="names" id="names"></div>
+  <label data-t="lang"></label>
+  <div class="seg" id="langSeg"><button data-v="he">עברית</button><button data-v="th">ไทย</button></div>
+  <button class="big" id="saveSet" data-t="save" disabled></button>
 </dialog>
 
 <script>
 {
-// ===== הגדרות קבועות לכל המשתמשים =====
+// ===================== הגדרות =====================
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzcLvs-BZ6zeuUid6Rs0drmkSPLOlx5lHWCVQtzSnF_91ZTsca-vKeDUBjfSlFioJfKnQ/exec';
 const KEY = 'gadash-mh-2026';
-const DEFAULT_PHONE = '';         // טלפון רביב, למשל 0501234567
+// עובדים: [שם בעברית, שם בתאית או '', שפת ברירת מחדל]
+const WORKERS = [['אודי','','he'],['זמיר','','he'],['רביב','','he'],['דניקו','','he'],['אמיר','','he'],['מוקי','','he'],
+                 ["צ'אי",'ชัย','th'],['טו','โต','th'],['פונג','พงษ์','th'],['פום','ป้อม','th']];
+const MANAGERS = ['אודי','זמיר','רביב'];
 
 const ic = {
  pipe:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 14h26M4 22h26"/><path d="M30 12v12h5v-12z"/><path d="M8 14v8M16 14v8"/></svg>',
@@ -164,195 +196,354 @@ const ic = {
  burst:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 28h32"/><path d="M20 26c-3-6 0-10 0-16M20 18l-6-6M20 18l6-6"/><circle cx="12" cy="8" r="1.5"/><circle cx="28" cy="8" r="1.5"/></svg>',
  drip:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 5c5 8 9 13 9 18a9 9 0 0 1-18 0c0-5 4-10 9-18z"/><path d="M15 34l10-10"/></svg>',
  disc:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="13" cy="24" r="8"/><circle cx="27" cy="24" r="8"/><path d="M4 34h32"/><path d="M13 16V8M27 16V8"/></svg>',
- spray:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="10" width="13" height="22" rx="3"/><path d="M12 10V7h7v3M22 18h6l4 9M32 27l3 2M33 24l3-1M33 30l2 3"/></svg>',
- trash:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 11h24M16 11V7h8v4M11 11l2 23h14l2-23"/><path d="M17 17v12M23 17v12"/></svg>'
+ trash:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 11h24M16 11V7h8v4M11 11l2 23h14l2-23"/><path d="M17 17v12M23 17v12"/></svg>',
+ spray:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="10" width="13" height="22" rx="3"/><path d="M12 10V7h7v3M22 18h6l4 9M32 27l3 2M33 24l3-1M33 30l2 3"/></svg>'
 };
-// ===== סוגי הדיווחים: להוספה/שינוי – לערוך כאן =====
+// סוגי דיווח: [עברית (נשמר בגיליון), תאית, אייקון]
 const TYPES = [
- ['צינורות אלומיניום / עוורים','pipe'],
- ['אבנים לסיקול','rock'],
- ['פיצוץ תת-קרקעי','burst'],
- ['בעיה בהשקיה','drip'],
- ['מקום לדסקוס','disc'],
- ['ניקיון פסולת','trash'],
- ['נקודות לריסוס גב','spray']
+ ['צינורות אלומיניום / עוורים','ท่ออลูมิเนียม / ท่อปิดปลาย','pipe'],
+ ['אבנים לסיקול','ก้อนหินที่ต้องเก็บ','rock'],
+ ['פיצוץ תת-קרקעי','ท่อแตกใต้ดิน','burst'],
+ ['בעיה בהשקיה','ปัญหาระบบน้ำ','drip'],
+ ['מקום לדסקוס','จุดที่ต้องพรวนดิน (จาน)','disc'],
+ ['ניקיון פסולת','เก็บขยะ','trash'],
+ ['נקודות לריסוס גב','จุดพ่นยาสะพายหลัง','spray']
 ];
 
+const T = {
+ he:{sub_report:'דיווח מפגעים בשטח',sub_mine:'המשימות שלי',sub_run:'מסלול ביצוע',sub_manage:'ניהול משימות',tab_report:'דיווח',tab_mine:'המשימות שלי',
+  q1:'1. מה מצאת?',q2:'2. מיקום',gps:'📍 קבל מיקום',gps_again:'📍 רענן מיקום',gps_hint:'המיקום נקלט אוטומטית אחרי בחירת סוג',gps_wait:'מאתר מיקום…',
+  gps_ok:"✓ מיקום התקבל (דיוק כ-{a} מ')",gps_err:'לא התקבל מיקום – יש לאשר גישה למיקום',q3:'3. תמונה (רשות)',cam:'📷 צלם',gal:'🖼 מהגלריה',
+  q4:'4. פרטים',ph_notes:'למשל: ליד הקו הצפוני',urg:'דחיפות',normal:'רגיל',urgent:'דחוף',send:'שלח דיווח',sending:'שולח…',
+  sent:'✓ הדיווח נשמר. תודה!',fail:'השליחה נכשלה – בדוק קליטה ונסה שוב',mine_title:'משימות שנשלחו אליך',none_mine:'אין לך משימות פתוחות 👍',
+  start:'▶ התחל מסלול',free_title:'משימות פתוחות שאפשר לקחת',none_free:'אין משימות פנויות',take:'✋ אני לוקח',taken:'המשימה כבר נלקחה',
+  of:'נקודה {i} מתוך {n}',away:'ממך',m:"מ'",km:'ק"מ',nav:'נווט (Waze)',done:'✓ בוצע',after:'📷 תמונת אחרי',after_ok:'📷 תמונה מצורפת ✓',
+  skip:'דלג',finish:'יציאה מהמסלול',all_done:'כל הנקודות בוצעו! 🎉',back:'חזרה למשימות',nopos:'מחכה למיקום…',
+  loading:'טוען…',loadfail:'הטעינה נכשלה – נסה לרענן',who:'מי אתה?',lang:'שפה',save:'שמור',by:'דיווח של'},
+ th:{sub_report:'รายงานปัญหาในแปลง',sub_mine:'งานของฉัน',sub_run:'เส้นทางทำงาน',sub_manage:'จัดการงาน',tab_report:'รายงาน',tab_mine:'งานของฉัน',
+  q1:'1. พบอะไร?',q2:'2. ตำแหน่ง',gps:'📍 หาตำแหน่ง',gps_again:'📍 หาตำแหน่งใหม่',gps_hint:'ระบบจะบันทึกตำแหน่งอัตโนมัติหลังเลือกประเภท',gps_wait:'กำลังหาตำแหน่ง…',
+  gps_ok:'✓ ได้ตำแหน่งแล้ว (แม่นยำ ~{a} ม.)',gps_err:'ไม่ได้ตำแหน่ง – กรุณาอนุญาตการเข้าถึงตำแหน่ง',q3:'3. รูปภาพ (ไม่บังคับ)',cam:'📷 ถ่ายรูป',gal:'🖼 จากคลังภาพ',
+  q4:'4. รายละเอียด',ph_notes:'เช่น ใกล้ท่อด้านเหนือ',urg:'ความเร่งด่วน',normal:'ปกติ',urgent:'ด่วน',send:'ส่งรายงาน',sending:'กำลังส่ง…',
+  sent:'✓ บันทึกแล้ว ขอบคุณ!',fail:'ส่งไม่สำเร็จ – ตรวจสอบสัญญาณแล้วลองใหม่',mine_title:'งานที่ได้รับมอบหมาย',none_mine:'ไม่มีงานค้าง 👍',
+  start:'▶ เริ่มเส้นทาง',free_title:'งานที่ยังไม่มีคนรับ',none_free:'ไม่มีงานว่าง',take:'✋ ฉันรับงานนี้',taken:'มีคนรับงานนี้ไปแล้ว',
+  of:'จุดที่ {i} จาก {n}',away:'จากคุณ',m:'ม.',km:'กม.',nav:'นำทาง (Waze)',done:'✓ เสร็จแล้ว',after:'📷 รูปหลังทำ',after_ok:'📷 แนบรูปแล้ว ✓',
+  skip:'ข้าม',finish:'ออกจากเส้นทาง',all_done:'ทำครบทุกจุดแล้ว! 🎉',back:'กลับไปที่งาน',nopos:'รอตำแหน่ง…',
+  loading:'กำลังโหลด…',loadfail:'โหลดไม่สำเร็จ – ลองใหม่',who:'คุณคือใคร?',lang:'ภาษา',save:'บันทึก',by:'รายงานโดย'}
+};
+
+// ===================== כלים =====================
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
-const ls = {
- get(k,d){try{return localStorage.getItem(k) ?? d}catch(e){return d}},
- set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-};
+const ls = { get(k,d){try{return localStorage.getItem(k) ?? d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const api = () => ls.get('url','') || SCRIPT_URL;
-const st = {type:null, lat:null, lon:null, acc:null, photo:null, photoUrl:null, urg:'רגיל'};
 const press = (sel, b) => $$(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
+let lang = ls.get('lang','he'), me = ls.get('nm','');
+const t = (k, o) => { let s = (T[lang][k] ?? T.he[k] ?? k); for (const x in o||{}) s = s.replace('{'+x+'}', o[x]); return s; };
+const typeName = he => { const r = TYPES.find(x => x[0] === he); return r ? (lang === 'th' ? r[1] : r[0]) : he; };
+const typeIcon = he => { const r = TYPES.find(x => x[0] === he); return r ? ic[r[2]] : ''; };
+const noteOf = r => lang === 'th' ? (r.th || r.notes) : (r.he || r.notes);
+const isMgr = () => MANAGERS.includes(me);
+const shown = n => { const w = WORKERS.find(x => x[0] === n); return w && lang === 'th' && w[1] ? w[1] : n; };
+const fmt = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}) + ' ' + d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}); };
+const hasPos = r => r.lat !== '' && r.lat != null && r.lon !== '' && r.lon != null;
+function distM(a, b){ const R=6371000, k=Math.PI/180, dLa=(b[0]-a[0])*k, dLo=(b[1]-a[1])*k;
+ const h=Math.sin(dLa/2)**2+Math.cos(a[0]*k)*Math.cos(b[0]*k)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+const dTxt = m => m < 1000 ? Math.round(m) + ' ' + t('m') : (m/1000).toFixed(1) + ' ' + t('km');
 
-// ---------- ניווט ----------
-function show(v){
- $$('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
- $('#vReport').hidden = v !== 'report'; $('#vTasks').hidden = v !== 'tasks';
- $('#sub').textContent = v === 'report' ? 'דיווח מפגעים בשטח' : 'משימות לפי קטגוריה';
- if (v === 'tasks') { cat = null; load(); }
+async function post(body){
+ const r = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({key:KEY, ...body})});
+ const j = await r.json(); if (!j.ok) throw new Error(j.err || 'error'); return j;
 }
-$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) location.hash = b.dataset.v === 'tasks' ? 'tasks' : ''; });
-window.addEventListener('hashchange', () => show(location.hash === '#tasks' ? 'tasks' : 'report'));
+let rows = [];
+async function load(){
+ const r = await fetch(SCRIPT_URL + '?key=' + encodeURIComponent(KEY));
+ const j = await r.json(); if (!j.ok) throw 0; rows = j.rows; badge(); return rows;
+}
+function badge(){
+ const n = rows.filter(r => r.to === me && r.status !== 'בוצע').length;
+ $('#mineN').hidden = !n; $('#mineN').textContent = n;
+}
 
-// ---------- דיווח ----------
-$('#types').innerHTML = TYPES.map((t,i) => `<button aria-pressed="false" data-i="${i}">${ic[t[1]]}<span>${t[0]}</span></button>`).join('');
+// מיקום חי
+let pos = null, watchId = null;
+function watch(){
+ if (watchId != null || !navigator.geolocation) return;
+ watchId = navigator.geolocation.watchPosition(p => { pos = [p.coords.latitude, p.coords.longitude]; onPos(); }, () => {}, {enableHighAccuracy:true, maximumAge:5000});
+}
+let onPos = () => {};
+
+// ===================== שפה וניווט =====================
+function applyLang(){
+ document.documentElement.lang = lang; document.documentElement.dir = lang === 'th' ? 'ltr' : 'rtl';
+ $$('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+ $$('[data-tp]').forEach(e => e.placeholder = t(e.dataset.tp));
+ $('#langBtn').textContent = lang === 'th' ? 'עב' : 'ไทย';
+ drawTypes(); show(view, true);
+}
+$('#langBtn').addEventListener('click', () => { lang = lang === 'th' ? 'he' : 'th'; ls.set('lang', lang); applyLang(); });
+
+let view = 'report';
+function show(v, keep){
+ view = v;
+ if (v === 'manage' && !isMgr()) v = view = 'report';
+ $$('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === (v === 'run' ? 'mine' : v)));
+ ['report','mine','run','manage'].forEach(x => $('#v' + x[0].toUpperCase() + x.slice(1)).hidden = x !== v);
+ $('#assignBar').hidden = true;
+ $('#sub').textContent = t('sub_' + v);
+ if (v === 'mine') drawMine(keep);
+ if (v === 'manage') drawManage(keep);
+ if (v === 'run') drawRun();
+ if (v !== 'report') watch();
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+
+// ===================== דיווח =====================
+const st = {type:null, lat:null, lon:null, acc:null, photo:null, urg:'רגיל'};
+function drawTypes(){
+ $('#types').innerHTML = TYPES.map((x,i) => `<button aria-pressed="${st.type === x[0]}" data-i="${i}">${ic[x[2]]}<span>${esc(lang === 'th' ? x[1] : x[0])}</span></button>`).join('');
+}
 $('#types').addEventListener('click', e => {
  const b = e.target.closest('button'); if (!b) return;
- press('#types button', b); st.type = TYPES[b.dataset.i][0];
- $('#send').disabled = false;
+ press('#types button', b); st.type = TYPES[b.dataset.i][0]; $('#send').disabled = false;
  if (st.lat == null) getGps();
 });
-
 function getGps(){
- if (!navigator.geolocation) { $('#gpsTxt').textContent = 'המכשיר לא תומך במיקום'; return; }
- $('#gpsTxt').textContent = 'מאתר מיקום…';
+ if (!navigator.geolocation) return;
+ $('#gpsTxt').textContent = t('gps_wait');
  navigator.geolocation.getCurrentPosition(p => {
   st.lat = +p.coords.latitude.toFixed(6); st.lon = +p.coords.longitude.toFixed(6); st.acc = Math.round(p.coords.accuracy);
-  $('#gpsTxt').textContent = `✓ מיקום התקבל (דיוק כ-${st.acc} מ')`;
-  $('#gps').classList.add('ok'); $('#gps').textContent = '📍 רענן מיקום';
- }, () => { $('#gpsTxt').textContent = 'לא התקבל מיקום – יש לאשר גישה למיקום, או לכתוב את המקום בפרטים'; },
- {enableHighAccuracy:true, timeout:15000, maximumAge:30000});
+  $('#gpsTxt').textContent = t('gps_ok', {a:st.acc}); $('#gps').classList.add('ok'); $('#gps').textContent = t('gps_again');
+ }, () => { $('#gpsTxt').textContent = t('gps_err'); }, {enableHighAccuracy:true, timeout:15000, maximumAge:30000});
 }
 $('#gps').addEventListener('click', getGps);
 
+function shrink(file, cb){
+ const img = new Image(); img.onload = () => {
+  const s = Math.min(1, 1280 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s;
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', .75));
+ }; img.src = URL.createObjectURL(file);
+}
 $('#camBtn').addEventListener('click', () => $('#cam').click());
 $('#galBtn').addEventListener('click', () => $('#gal').click());
-['#cam','#gal'].forEach(id => $(id).addEventListener('change', async e => {
+['#cam','#gal'].forEach(id => $(id).addEventListener('change', e => {
  const f = e.target.files[0]; if (!f) return;
- const img = new Image(); img.src = URL.createObjectURL(f);
- try { await img.decode(); } catch (x) { return; }
- const s = Math.min(1, 1280 / Math.max(img.width, img.height));
- const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s;
- c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
- st.photoUrl = c.toDataURL('image/jpeg', .75);
- c.toBlob(b => { st.photo = new File([b], 'mifga.jpg', {type:'image/jpeg'}); }, 'image/jpeg', .75);
- $('#prev').src = st.photoUrl; $('#prev').hidden = false; $('#camBtn').textContent = '📷 צלם שוב';
+ shrink(f, u => { st.photo = u; $('#prev').src = u; $('#prev').hidden = false; });
+ e.target.value = '';
 }));
-
 $('#urg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press('#urg button', b); st.urg = b.dataset.v; });
-
-async function post(body){
- const r = await fetch(api(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({key:KEY, ...body})});
- const j = await r.json(); if (!j.ok) throw new Error(j.err || 'error'); return j;
-}
-
-function waText(){
- const L = [`*דיווח מפגע – גד"ש מעוז חיים*`, `סוג: ${st.type}`];
- if (st.urg === 'דחוף') L.push('‼️ דחוף');
- const n = $('#txt').value.trim(); if (n) L.push(`פרטים: ${n}`);
- if (st.lat != null) L.push(`מיקום: https://maps.google.com/?q=${st.lat},${st.lon}`);
- const nm = ls.get('nm',''); if (nm) L.push(`מדווח: ${nm}`);
- return L.join('\n');
-}
-
-function resetForm(){
- press('#types button', null); press('#urg button', $('#urg button')); st.urg = 'רגיל';
- Object.assign(st, {type:null, lat:null, lon:null, acc:null, photo:null, photoUrl:null});
- $('#txt').value = ''; $('#prev').hidden = true; $('#camBtn').textContent = '📷 צלם';
- $('#gps').classList.remove('ok'); $('#gps').textContent = '📍 קבל מיקום';
- $('#gpsTxt').textContent = 'המיקום נקלט אוטומטית אחרי בחירת סוג';
- $('#send').disabled = true;
-}
 
 $('#send').addEventListener('click', async () => {
  if (!st.type) return;
- if (!api()) { $('#msg').textContent = 'חסרה כתובת שרת – יש להזין בהגדרות ⚙'; return; }
- const btn = $('#send'); btn.disabled = true; btn.textContent = 'שולח…'; $('#msg').textContent = '';
- const text = waText();
- const photo = st.photo, hasWa = ls.get('wa','0') === '1';
+ const btn = $('#send'); btn.disabled = true; btn.textContent = t('sending'); $('#msg').textContent = '';
  try {
-  await post({action:'add', type:st.type, urg:st.urg, notes:$('#txt').value.trim(), lat:st.lat ?? '', lon:st.lon ?? '', acc:st.acc ?? '', by:ls.get('nm',''), photo:st.photoUrl || ''});
-  $('#msg').textContent = '✓ הדיווח נשמר. תודה!';
-  resetForm();
-  if (hasWa) {
-   let p = (ls.get('ph','') || DEFAULT_PHONE).replace(/\D/g,''); if (p.startsWith('0')) p = '972' + p.slice(1);
-   if (photo && navigator.canShare && navigator.canShare({files:[photo]})) { try { await navigator.share({files:[photo], text}); } catch (x) {} }
-   else location.href = (p ? `https://wa.me/${p}` : 'https://wa.me/') + '?text=' + encodeURIComponent(text);
+  await post({action:'add', type:st.type, urg:st.urg, notes:$('#txt').value.trim(), lat:st.lat ?? '', lon:st.lon ?? '', acc:st.acc ?? '', by:me, photo:st.photo || '', lang});
+  $('#msg').textContent = t('sent');
+  Object.assign(st, {type:null, lat:null, lon:null, acc:null, photo:null, urg:'רגיל'});
+  $('#txt').value = ''; $('#prev').hidden = true; press('#urg button', $('#urg button'));
+  $('#gps').classList.remove('ok'); $('#gps').textContent = t('gps'); $('#gpsTxt').textContent = t('gps_hint'); drawTypes();
+ } catch (e) { $('#msg').textContent = t('fail'); btn.disabled = false; }
+ btn.textContent = t('send');
+});
+
+// ===================== המשימות שלי =====================
+function card(r, extra){
+ const d = pos && hasPos(r) ? ' · ' + dTxt(distM(pos, [+r.lat, +r.lon])) + ' ' + t('away') : '';
+ const n = noteOf(r);
+ return `<article class="task${r.urg === 'דחוף' ? ' u' : ''}"><h3>${esc(typeName(r.type))}${r.urg === 'דחוף' ? `<span class="tag">${esc(t('urgent'))}</span>` : ''}</h3>
+  <div class="meta">${esc(fmt(r.time))}${esc(d)}</div>${n ? `<p>${esc(n)}</p>` : ''}
+  ${r.photo ? `<img src="${esc(r.photo)}" alt="" loading="lazy">` : ''}${extra || ''}</article>`;
+}
+async function drawMine(keep){
+ if (!keep || !rows.length) { $('#mineList').innerHTML = `<div class="empty">${esc(t('loading'))}</div>`; $('#freeList').innerHTML = '';
+  try { await load(); } catch (e) { $('#mineList').innerHTML = `<div class="empty">${esc(t('loadfail'))}</div>`; return; } }
+ const mine = rows.filter(r => r.to === me && r.status !== 'בוצע');
+ $('#mineList').innerHTML = mine.length ? mine.map(r => card(r)).join('') : `<div class="empty">${esc(t('none_mine'))}</div>`;
+ $('#startRun').hidden = !mine.length;
+ const free = rows.filter(r => !r.to && r.status !== 'בוצע');
+ $('#freeList').innerHTML = free.length ? free.map(r => card(r, `<div class="acts"><button class="pri" data-take="${esc(r.id)}">${esc(t('take'))}</button></div>`)).join('') : `<div class="empty">${esc(t('none_free'))}</div>`;
+}
+$('#freeList').addEventListener('click', async e => {
+ const b = e.target.closest('[data-take]'); if (!b) return; b.disabled = true;
+ try { await post({action:'claim', id:b.dataset.take, by:me}); const r = rows.find(x => x.id === b.dataset.take); if (r) r.to = me; badge(); drawMine(true); }
+ catch (x) { b.textContent = t('taken'); }
+});
+$('#startRun').addEventListener('click', () => { run.skip = []; run.ids = rows.filter(r => r.to === me && r.status !== 'בוצע').map(r => r.id); run.total = run.ids.length; run.after = null; show('run'); });
+
+// ===================== מסלול ביצוע =====================
+const run = {ids:[], skip:[], total:0, after:null, cur:null};
+let map = null, layer = null, meDot = null, line = null;
+function loadLeaflet(cb){
+ if (window.L) return cb();
+ const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.append(c);
+ const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = cb; s.onerror = cb; document.head.append(s);
+}
+function pickNext(){
+ const left = run.ids.filter(id => { const r = rows.find(x => x.id === id); return r && r.status !== 'בוצע'; });
+ run.ids = left;
+ let pool = left.filter(id => !run.skip.includes(id)); if (!pool.length) { run.skip = []; pool = left; }
+ if (!pool.length) return null;
+ if (!pos) return pool[0];
+ let best = pool[0], bd = Infinity;
+ pool.forEach(id => { const r = rows.find(x => x.id === id); if (!hasPos(r)) return; const d = distM(pos, [+r.lat, +r.lon]); if (d < bd) { bd = d; best = id; } });
+ return best;
+}
+function drawRun(){
+ loadLeaflet(() => {
+  if (!map && window.L) {
+   map = L.map('map', {zoomControl:false, attributionControl:false}).setView([32.49, 35.55], 15);
+   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19}).addTo(map);
+   layer = L.layerGroup().addTo(map);
   }
- } catch (e) {
-  $('#msg').textContent = 'השליחה נכשלה – בדוק קליטה ונסה שוב';
-  btn.disabled = false;
+  if (map) setTimeout(() => map.invalidateSize(), 50);
+  run.cur = pickNext(); paintRun(true);
+ });
+ onPos = () => { if (view === 'run') paintRun(false); };
+}
+function paintRun(fit){
+ const r = rows.find(x => x.id === run.cur);
+ const doneN = run.total - run.ids.length;
+ $('#progBar').style.width = (run.total ? doneN / run.total * 100 : 100) + '%';
+ if (map) { layer.clearLayers();
+ run.ids.forEach(id => { const x = rows.find(y => y.id === id); if (!x || !hasPos(x)) return;
+  L.circleMarker([+x.lat, +x.lon], {radius: id === run.cur ? 12 : 8, color:'#fff', weight:2, fillColor: id === run.cur ? '#e3342f' : '#f2b631', fillOpacity:1}).addTo(layer)
+   .on('click', () => { run.cur = id; paintRun(false); }); });
+ if (pos) {
+  if (!meDot) meDot = L.circleMarker(pos, {radius:8, color:'#fff', weight:3, fillColor:'#1e88e5', fillOpacity:1});
+  meDot.setLatLng(pos).addTo(map);
+  if (r && hasPos(r)) L.polyline([pos, [+r.lat, +r.lon]], {color:'#fff', weight:3, dashArray:'6 8'}).addTo(layer);
+ } }
+ if (!r) {
+  $('#runCount').textContent = '';
+  $('#runBody').innerHTML = `<div class="empty" style="font-size:20px">${esc(t('all_done'))}</div><button class="big" data-r="back">${esc(t('back'))}</button>`;
+  return;
  }
- btn.textContent = 'שלח דיווח';
+ $('#runCount').textContent = t('of', {i: doneN + 1, n: run.total});
+ const d = pos && hasPos(r) ? dTxt(distM(pos, [+r.lat, +r.lon])) : t('nopos');
+ const n = noteOf(r);
+ $('#runBody').innerHTML = `<div id="runDist">${esc(d)}</div><div id="runType">${esc(typeName(r.type))}${r.urg === 'דחוף' ? ` <span class="tag">${esc(t('urgent'))}</span>` : ''}</div>
+  ${n ? `<p style="margin:4px 0">${esc(n)}</p>` : ''}${r.photo ? `<img src="${esc(r.photo)}" alt="" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px">` : ''}
+  <div class="acts">${hasPos(r) ? `<a href="https://waze.com/ul?ll=${esc(r.lat)},${esc(r.lon)}&navigate=yes" target="_blank" rel="noopener">${esc(t('nav'))}</a>` : ''}
+   <button data-r="after">${esc(run.after ? t('after_ok') : t('after'))}</button></div>
+  <div class="acts"><button class="donebig" data-r="done" style="flex:2">${esc(t('done'))}</button><button data-r="skip">${esc(t('skip'))}</button></div>
+  <div class="acts"><button data-r="back">${esc(t('finish'))}</button></div>`;
+ if (fit && map) {
+  const pts = run.ids.map(id => rows.find(y => y.id === id)).filter(x => x && hasPos(x)).map(x => [+x.lat, +x.lon]);
+  if (pos) pts.push(pos);
+  if (pts.length > 1) map.fitBounds(pts, {padding:[40,40], maxZoom:18}); else if (pts.length) map.setView(pts[0], 17);
+ }
+}
+const afterIn = document.createElement('input'); afterIn.type = 'file'; afterIn.accept = 'image/*'; afterIn.capture = 'environment';
+afterIn.addEventListener('change', e => { const f = e.target.files[0]; if (f) shrink(f, u => { run.after = u; paintRun(false); }); afterIn.value = ''; });
+$('#runBody').addEventListener('click', async e => {
+ const b = e.target.closest('[data-r]'); if (!b) return;
+ const a = b.dataset.r;
+ if (a === 'back') { onPos = () => {}; show('mine'); return; }
+ if (a === 'after') { afterIn.click(); return; }
+ if (a === 'skip') { run.skip.push(run.cur); run.cur = pickNext(); run.after = null; paintRun(false); return; }
+ if (a === 'done') {
+  b.disabled = true; b.textContent = '…';
+  try {
+   await post({action:'status', id:run.cur, status:'בוצע', by:me, after:run.after || ''});
+   const r = rows.find(x => x.id === run.cur); if (r) { r.status = 'בוצע'; r.doneBy = me; }
+   run.after = null; badge(); run.cur = pickNext(); paintRun(true);
+  } catch (x) { b.disabled = false; b.textContent = t('fail'); }
+ }
 });
 
-// ---------- משימות ----------
-let rows = [], cat = null, stat = 'פתוח';
-async function load(){
- if (!api()) { $('#list').innerHTML = ''; $('#empty').hidden = false; $('#empty').textContent = 'חסרה כתובת שרת – יש להזין בהגדרות ⚙'; return; }
- $('#empty').hidden = false; $('#empty').textContent = 'טוען…';
- try {
-  const r = await fetch(api() + '?key=' + encodeURIComponent(KEY));
-  const j = await r.json(); if (!j.ok) throw 0;
-  rows = j.rows.reverse(); render();
- } catch (e) { $('#empty').textContent = 'הטעינה נכשלה – נסה לרענן'; }
+// ===================== ניהול =====================
+let mCat = null, mStat = 'פתוח', sel = new Set();
+async function drawManage(keep){
+ const ok = ls.get('pin','');
+ $('#pinBox').hidden = !!ok; $('#mBody').hidden = !ok;
+ if (!ok) return;
+ if (!keep || !rows.length) { $('#mEmpty').hidden = false; $('#mEmpty').textContent = 'טוען…'; $('#mGrid').hidden = $('#mCat').hidden = true;
+  try { await load(); } catch (e) { $('#mEmpty').textContent = 'הטעינה נכשלה – נסה לרענן'; return; } }
+ $('#mEmpty').hidden = true; renderManage();
 }
-function render(){
+$('#pinGo').addEventListener('click', async () => {
+ const p = $('#pin').value.trim(); if (!p) return;
+ try { await post({action:'pin', pin:p}); ls.set('pin', p); drawManage(); } catch (e) { $('#pinMsg').textContent = 'קוד שגוי'; }
+});
+function renderManage(){
  const open = rows.filter(r => r.status !== 'בוצע');
- const cnt = t => open.filter(r => r.type === t).length;
- const grid = cat === null;
- $('#cats').hidden = !grid; $('#catHead').hidden = grid; $('#stat').hidden = grid; $('#list').hidden = grid;
+ const grid = mCat === null;
+ $('#mGrid').hidden = !grid; $('#mCat').hidden = grid;
  if (grid) {
-  $('#cats').innerHTML = `<button class="all" data-c="הכל"><b>${open.length}</b><span>כל המשימות הפתוחות</span></button>` +
-   TYPES.map(t => { const n = cnt(t[0]); return `<button class="${n ? '' : 'z'}" data-c="${esc(t[0])}">${ic[t[1]]}<b>${n}</b><span>${esc(t[0])}</span></button>`; }).join('');
-  $('#empty').hidden = true; return;
+  $('#assignBar').hidden = true;
+  const un = open.filter(r => !r.to).length;
+  $('#mGrid').innerHTML = `<button class="all" data-c="הכל"><b>${open.length}</b><span>כל המשימות הפתוחות</span><small>${un} לא משובצות</small></button>` +
+   TYPES.map(x => { const o = open.filter(r => r.type === x[0]); const u = o.filter(r => !r.to).length;
+    return `<button class="${o.length ? '' : 'z'}" data-c="${esc(x[0])}">${ic[x[2]]}<b>${o.length}</b><span>${esc(x[0])}</span>${o.length ? `<small>${u} לא משובצות</small>` : ''}</button>`; }).join('');
+  return;
  }
- $('#catTitle').textContent = cat === 'הכל' ? 'כל המשימות' : cat;
- const list = rows.filter(r => (stat === 'בוצע' ? r.status === 'בוצע' : r.status !== 'בוצע') && (cat === 'הכל' || r.type === cat))
-  .sort((a,b) => stat === 'פתוח' ? (b.urg === 'דחוף') - (a.urg === 'דחוף') : 0);
- const fmt = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}) + ' ' + d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}); };
- $('#list').innerHTML = list.map(r => {
-  const has = r.lat !== '' && r.lat != null;
-  return `<article class="task${r.urg === 'דחוף' ? ' u' : ''}${r.status === 'בוצע' ? ' d' : ''}">
-   <h3>${esc(r.type)}${r.urg === 'דחוף' ? '<span class="tag">דחוף</span>' : ''}</h3>
-   <div class="meta">${esc(fmt(r.time))}${r.by ? ' · ' + esc(r.by) : ''}${r.status === 'בוצע' && r.doneBy ? ' · טופל ע"י ' + esc(r.doneBy) + ' ' + esc(fmt(r.doneAt)) : ''}</div>
-   ${r.notes ? `<p>${esc(r.notes)}</p>` : ''}
-   ${r.photo ? `<a href="${esc(r.photo)}" target="_blank" rel="noopener"><img src="${esc(r.photo)}" alt="תמונה מהשטח" loading="lazy"></a>` : ''}
-   <div class="acts">
-    ${has ? `<a href="https://waze.com/ul?ll=${esc(r.lat)},${esc(r.lon)}&navigate=yes" target="_blank" rel="noopener">Waze</a><a href="https://maps.google.com/?q=${esc(r.lat)},${esc(r.lon)}" target="_blank" rel="noopener">מפה</a>` : ''}
-    ${r.status === 'בוצע' ? `<button class="reopen" data-id="${esc(r.id)}" data-s="פתוח">החזר לפתוח</button>` : `<button class="done" data-id="${esc(r.id)}" data-s="בוצע">✓ בוצע</button>`}
-   </div></article>`;
- }).join('');
- $('#empty').hidden = list.length > 0;
- $('#empty').textContent = stat === 'פתוח' ? 'אין משימות פתוחות בקטגוריה הזו 👍' : 'אין משימות שבוצעו';
+ $('#mTitle').textContent = mCat === 'הכל' ? 'כל המשימות' : mCat;
+ const list = rows.filter(r => (mStat === 'בוצע' ? r.status === 'בוצע' : r.status !== 'בוצע') && (mCat === 'הכל' || r.type === mCat))
+  .sort((a,b) => (b.urg === 'דחוף') - (a.urg === 'דחוף') || String(b.time).localeCompare(String(a.time)));
+ $('#selFree').parentElement.hidden = mStat === 'בוצע';
+ $('#mList').innerHTML = list.length ? list.map(r => {
+  const done = r.status === 'בוצע', n = r.he || r.notes;
+  return `<article class="task${r.urg === 'דחוף' ? ' u' : ''}${done ? ' d' : ''}"><h3>${done ? '' : `<input type="checkbox" class="chk" data-s="${esc(r.id)}" ${sel.has(r.id) ? 'checked' : ''} aria-label="בחר">`}${esc(r.type)}
+   ${r.urg === 'דחוף' ? '<span class="tag">דחוף</span>' : ''}${r.to ? `<span class="tag w">${esc(r.to)}</span>` : ''}</h3>
+   <div class="meta">${esc(fmt(r.time))}${r.by ? ' · ' + esc(t('by')) + ' ' + esc(r.by) : ''}${done && r.doneBy ? ' · בוצע ע"י ' + esc(r.doneBy) + ' ' + esc(fmt(r.doneAt)) : ''}</div>
+   ${n ? `<p>${esc(n)}</p>` : ''}${r.lang === 'th' && r.notes ? `<p class="meta">ไทย: ${esc(r.notes)}</p>` : ''}
+   ${r.photo ? `<img src="${esc(r.photo)}" alt="תמונה מהשטח" loading="lazy">` : ''}${r.after ? `<img src="${esc(r.after)}" alt="תמונת אחרי" loading="lazy">` : ''}
+   <div class="acts">${hasPos(r) ? `<a href="https://waze.com/ul?ll=${esc(r.lat)},${esc(r.lon)}&navigate=yes" target="_blank" rel="noopener">Waze</a><a href="https://maps.google.com/?q=${esc(r.lat)},${esc(r.lon)}" target="_blank" rel="noopener">מפה</a>` : ''}
+    <button data-st="${esc(r.id)}" data-v="${done ? 'פתוח' : 'בוצע'}">${done ? 'החזר לפתוח' : '✓ בוצע'}</button></div></article>`;
+ }).join('') : `<div class="empty">${mStat === 'פתוח' ? 'אין משימות פתוחות כאן 👍' : 'אין משימות שבוצעו'}</div>`;
+ bar();
 }
-$('#cats').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.c; render(); } });
-$('#back').addEventListener('click', () => { cat = null; render(); });
-$('#stat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press('#stat button', b); stat = b.dataset.v; render(); });
-$('#reload').addEventListener('click', load);
-$('#list').addEventListener('click', async e => {
- const b = e.target.closest('button[data-id]'); if (!b) return;
+function bar(){
+ $('#assignBar').hidden = !sel.size || view !== 'manage';
+ $('#selN').textContent = 'נבחרו ' + sel.size;
+}
+$('#toWho').innerHTML = '<option value="">— בחר עובד —</option>' + WORKERS.map(w => `<option value="${esc(w[0])}">${esc(w[0])}</option>`).join('') + '<option value="__none">ללא שיבוץ (לבטל)</option>';
+$('#mGrid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { mCat = b.dataset.c; mStat = 'פתוח'; press('#mStat button', $('#mStat button')); sel.clear(); renderManage(); } });
+$('#mBack').addEventListener('click', () => { mCat = null; sel.clear(); renderManage(); });
+$('#mReload').addEventListener('click', () => drawManage(false));
+$('#mStat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press('#mStat button', b); mStat = b.dataset.v; sel.clear(); renderManage(); });
+$('#mList').addEventListener('change', e => { const c = e.target.closest('[data-s]'); if (!c) return; c.checked ? sel.add(c.dataset.s) : sel.delete(c.dataset.s); bar(); });
+$('#selFree').addEventListener('click', () => { rows.filter(r => r.status !== 'בוצע' && !r.to && (mCat === 'הכל' || r.type === mCat)).forEach(r => sel.add(r.id)); renderManage(); });
+$('#selNone').addEventListener('click', () => { sel.clear(); renderManage(); });
+$('#mList').addEventListener('click', async e => {
+ const b = e.target.closest('[data-st]'); if (!b) return; b.disabled = true; b.textContent = '…';
+ try { await post({action:'status', id:b.dataset.st, status:b.dataset.v, by:me});
+  const r = rows.find(x => x.id === b.dataset.st); if (r) { r.status = b.dataset.v; r.doneBy = me; r.doneAt = new Date().toISOString(); } badge(); renderManage(); }
+ catch (x) { b.disabled = false; b.textContent = 'נכשל – נסה שוב'; }
+});
+$('#assignGo').addEventListener('click', async () => {
+ const w = $('#toWho').value; if (!w) { $('#toWho').focus(); return; }
+ const to = w === '__none' ? '' : w, ids = [...sel], b = $('#assignGo');
  b.disabled = true; b.textContent = '…';
- try {
-  await post({action:'status', id:b.dataset.id, status:b.dataset.s, by:ls.get('nm','')});
-  const r = rows.find(x => x.id === b.dataset.id);
-  if (r) { r.status = b.dataset.s; r.doneBy = ls.get('nm',''); r.doneAt = new Date().toISOString(); }
-  render();
- } catch (x) { b.disabled = false; b.textContent = 'נכשל – נסה שוב'; }
+ try { await post({action:'assign', ids, to, pin:ls.get('pin','')});
+  rows.forEach(r => { if (sel.has(r.id)) r.to = to; }); sel.clear(); badge(); renderManage(); }
+ catch (x) { if (String(x.message) === 'pin') { ls.set('pin',''); drawManage(); } else alertMsg('השליחה נכשלה'); }
+ b.disabled = false; b.textContent = 'שלח';
 });
+function alertMsg(m){ $('#selN').textContent = m; }
 
-// ---------- הגדרות ----------
-const dlg = $('#dlg');
+// ===================== הגדרות משתמש =====================
+const dlg = $('#dlg'); let pickName = me, pickLang = lang;
 function openSet(){
- $('#nm').value = ls.get('nm',''); $('#ph').value = ls.get('ph','') || DEFAULT_PHONE;
- $('#url').value = ls.get('url','') || SCRIPT_URL; $('#wa').checked = ls.get('wa','0') === '1';
- dlg.showModal();
+ pickName = me; pickLang = lang;
+ $('#names').innerHTML = WORKERS.map(w => `<button data-n="${esc(w[0])}" aria-pressed="${w[0] === me}">${esc(w[0])}${w[1] ? '<br>' + esc(w[1]) : ''}</button>`).join('');
+ press('#langSeg button', [...$$('#langSeg button')].find(b => b.dataset.v === lang));
+ $('#saveSet').disabled = !pickName; dlg.showModal();
 }
-$('#gear').addEventListener('click', openSet);
-$('#cls').addEventListener('click', () => dlg.close());
-$('#save').addEventListener('click', () => {
- ls.set('nm', $('#nm').value.trim()); ls.set('ph', $('#ph').value.trim());
- ls.set('url', $('#url').value.trim() === SCRIPT_URL ? '' : $('#url').value.trim());
- ls.set('wa', $('#wa').checked ? '1' : '0'); dlg.close();
+$('#names').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press('#names button', b); pickName = b.dataset.n;
+ const w = WORKERS.find(x => x[0] === pickName); pickLang = w[2]; press('#langSeg button', [...$$('#langSeg button')].find(x => x.dataset.v === pickLang)); $('#saveSet').disabled = false; });
+$('#langSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press('#langSeg button', b); pickLang = b.dataset.v; });
+dlg.addEventListener('cancel', e => { if (!me) e.preventDefault(); });
+$('#saveSet').addEventListener('click', () => {
+ me = pickName; lang = pickLang; ls.set('nm', me); ls.set('lang', lang); dlg.close();
+ $('#tabManage').hidden = !isMgr(); applyLang(); load().catch(() => {});
 });
+$('#gear').addEventListener('click', openSet);
 
-show(location.hash === '#tasks' ? 'tasks' : 'report');
-if (!ls.get('nm','')) setTimeout(openSet, 400);
+// ===================== הפעלה =====================
+$('#tabManage').hidden = !isMgr();
+applyLang();
+if (!me) openSet(); else load().catch(() => {});
 }
 </script>
 </body>
