@@ -161,6 +161,9 @@ label{display:block;font-weight:600;margin:12px 0 6px}
       <div class="mhead"><button class="btn2" id="mBack" style="flex:none">→ קטגוריות</button><h2 id="mTitle"></h2><button class="btn2" id="mReload" style="flex:none;width:48px;padding:0" aria-label="רענן">↻</button></div>
       <div class="seg" id="mStat"><button aria-pressed="true" data-v="פתוח">פתוחות</button><button aria-pressed="false" data-v="בוצע">בוצעו</button></div>
       <div class="row" style="margin:10px 0"><button class="btn2" id="selFree">בחר את כל הלא-משובצות</button><button class="btn2" id="selNone" style="flex:none">נקה</button></div>
+      <button class="btn2" id="mMapBtn" style="width:100%;margin-bottom:10px">🗺 הצג על מפה</button>
+      <div id="mMap" hidden style="height:50vh;min-height:280px;border-radius:12px"></div>
+      <p class="note" id="mLeg" hidden style="margin:6px 0 12px">🟡 לא משובצת · 🔴 נבחרה · 🟢 משובצת · לחיצה על נקודה בוחרת אותה</p>
       <div id="mList"></div>
     </div>
     <div class="empty" id="mEmpty" hidden></div>
@@ -245,6 +248,7 @@ const noteOf = r => lang === 'th' ? (r.th || r.notes) : (r.he || r.notes);
 const isMgr = () => MANAGERS.includes(me);
 const shown = n => { const w = WORKERS.find(x => x[0] === n); return w && lang === 'th' && w[1] ? w[1] : n; };
 const fmt = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}) + ' ' + d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}); };
+const ago = s => { const d = Math.floor((Date.now() - new Date(s)) / 864e5); if (isNaN(d)) return ''; return d <= 0 ? 'היום' : d === 1 ? 'אתמול' : 'לפני ' + d + ' ימים'; };
 const hasPos = r => r.lat !== '' && r.lat != null && r.lon !== '' && r.lon != null;
 function distM(a, b){ const R=6371000, k=Math.PI/180, dLa=(b[0]-a[0])*k, dLo=(b[1]-a[1])*k;
  const h=Math.sin(dLa/2)**2+Math.cos(a[0]*k)*Math.cos(b[0]*k)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
@@ -474,7 +478,7 @@ function renderManage(){
   const un = open.filter(r => !r.to).length;
   $('#mGrid').innerHTML = `<button class="all" data-c="הכל"><b>${open.length}</b><span>כל המשימות הפתוחות</span><small>${un} לא משובצות</small></button>` +
    TYPES.map(x => { const o = open.filter(r => r.type === x[0]); const u = o.filter(r => !r.to).length;
-    return `<button class="${o.length ? '' : 'z'}" data-c="${esc(x[0])}">${ic[x[2]]}<b>${o.length}</b><span>${esc(x[0])}</span>${o.length ? `<small>${u} לא משובצות</small>` : ''}</button>`; }).join('');
+    return `<button class="${o.length ? '' : 'z'}" data-c="${esc(x[0])}">${ic[x[2]]}<b>${o.length}</b><span>${esc(x[0])}</span>${o.length ? `<small>${u} לא משובצות · ותיקה: ${esc(ago(o.map(r => r.time).sort()[0]))}</small>` : ''}</button>`; }).join('');
   return;
  }
  $('#mTitle').textContent = mCat === 'הכל' ? 'כל המשימות' : mCat;
@@ -485,14 +489,34 @@ function renderManage(){
   const done = r.status === 'בוצע', n = r.he || r.notes;
   return `<article class="task${r.urg === 'דחוף' ? ' u' : ''}${done ? ' d' : ''}"><h3>${done ? '' : `<input type="checkbox" class="chk" data-s="${esc(r.id)}" ${sel.has(r.id) ? 'checked' : ''} aria-label="בחר">`}${esc(r.type)}
    ${r.urg === 'דחוף' ? '<span class="tag">דחוף</span>' : ''}${r.to ? `<span class="tag w">${esc(r.to)}</span>` : ''}</h3>
-   <div class="meta">${esc(fmt(r.time))}${r.by ? ' · ' + esc(t('by')) + ' ' + esc(r.by) : ''}${done && r.doneBy ? ' · בוצע ע"י ' + esc(r.doneBy) + ' ' + esc(fmt(r.doneAt)) : ''}</div>
+   <div class="meta">${esc(fmt(r.time))} · ${esc(ago(r.time))}${r.by ? ' · ' + esc(t('by')) + ' ' + esc(r.by) : ''}${done && r.doneBy ? ' · בוצע ע"י ' + esc(r.doneBy) + ' ' + esc(fmt(r.doneAt)) : ''}</div>
    ${n ? `<p>${esc(n)}</p>` : ''}${r.lang === 'th' && r.notes ? `<p class="meta">ไทย: ${esc(r.notes)}</p>` : ''}
    ${r.photo ? `<img src="${esc(r.photo)}" alt="תמונה מהשטח" loading="lazy">` : ''}${r.after ? `<img src="${esc(r.after)}" alt="תמונת אחרי" loading="lazy">` : ''}
    <div class="acts">${hasPos(r) ? `<a href="https://waze.com/ul?ll=${esc(r.lat)},${esc(r.lon)}&navigate=yes" target="_blank" rel="noopener">Waze</a><a href="https://maps.google.com/?q=${esc(r.lat)},${esc(r.lon)}" target="_blank" rel="noopener">מפה</a>` : ''}
     <button data-st="${esc(r.id)}" data-v="${done ? 'פתוח' : 'בוצע'}">${done ? 'החזר לפתוח' : '✓ בוצע'}</button></div></article>`;
  }).join('') : `<div class="empty">${mStat === 'פתוח' ? 'אין משימות פתוחות כאן 👍' : 'אין משימות שבוצעו'}</div>`;
- bar();
+ bar(); paintMMap(list);
 }
+let mOn = false, mMap = null, mLayer = null, mFit = '';
+function paintMMap(list){
+ $('#mMap').hidden = $('#mLeg').hidden = !mOn; $('#mMapBtn').textContent = mOn ? '☰ הסתר מפה' : '🗺 הצג על מפה';
+ if (!mOn) return;
+ loadLeaflet(() => {
+  if (!window.L) return;
+  if (!mMap) { mMap = L.map('mMap', {attributionControl:false}); L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19}).addTo(mMap); mLayer = L.layerGroup().addTo(mMap); }
+  setTimeout(() => mMap.invalidateSize(), 50);
+  mLayer.clearLayers(); const pts = [];
+  list.filter(hasPos).forEach(r => { const p = [+r.lat, +r.lon]; pts.push(p);
+   const c = r.status === 'בוצע' ? '#888' : sel.has(r.id) ? '#e3342f' : r.to ? '#2f9e44' : '#f2b631';
+   L.circleMarker(p, {radius:10, color:'#fff', weight:2, fillColor:c, fillOpacity:1}).addTo(mLayer)
+    .bindTooltip(esc((r.to || 'לא משובצת') + ' · ' + ago(r.time)))
+    .on('click', () => { if (r.status === 'בוצע') return; sel.has(r.id) ? sel.delete(r.id) : sel.add(r.id); renderManage(); }); });
+  const k = mCat + mStat;
+  if (k !== mFit || !pts.length) { mFit = k;
+   if (pts.length > 1) mMap.fitBounds(pts, {padding:[30,30], maxZoom:18}); else if (pts.length) mMap.setView(pts[0], 17); else mMap.setView([32.49, 35.55], 14); }
+ });
+}
+$('#mMapBtn').addEventListener('click', () => { mOn = !mOn; mFit = ''; renderManage(); });
 function bar(){
  $('#assignBar').hidden = !sel.size || view !== 'manage';
  $('#selN').textContent = 'נבחרו ' + sel.size;
