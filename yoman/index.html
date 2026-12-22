@@ -52,7 +52,19 @@ input,select{width:100%;font:16px Heebo,sans-serif;min-height:46px;padding:0 12p
 #msg.err{color:var(--warn)}
 #toast{position:fixed;inset-inline:12px;bottom:14px;max-width:616px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 #toast button{background:var(--corn);color:var(--cornInk);border:0;padding:0 16px}
-h2{font-size:20px;margin:30px 0 8px}
+.card{background:var(--panel);border-radius:14px;padding:14px;margin-top:16px;border:2px solid var(--corn)}
+.card.ok{border-color:#2e8b4a;background:light-dark(#e9f6ec,#163a22)}
+.ch{margin:0 0 10px;font-size:20px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0 0 12px;font-size:17px}
+dt{color:var(--mute)}dd{margin:0;font-weight:700}
+dd.miss{color:var(--warn);font-weight:600}
+.big{width:100%;background:var(--field);color:var(--fieldInk);border:0;font-size:21px;font-weight:800;min-height:60px}
+.big:disabled{opacity:.5}
+.ghost2{width:100%;margin-top:8px;background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+#msg2{min-height:1.4em;font-weight:600;margin-top:6px;color:var(--warn)}
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:10px}
+summary{font-weight:700;font-size:17px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+h2{font-size:20px;margin:26px 0 8px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:start;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mute);font-weight:600}
@@ -81,6 +93,27 @@ th{color:var(--mute);font-weight:600}
       <button id="clear" class="ghost" type="button">נקה</button>
     </div>
   </section>
+
+  <section id="review" class="card" hidden>
+    <h2 class="ch">זה מה שייכנס לטבלה</h2>
+    <div id="revPick" class="pick" hidden><p>באיזו חלקה מדובר?</p><div id="revChips" class="chips"></div></div>
+    <dl id="sum"></dl>
+    <button id="save2" type="button" class="big">שמור בטבלה</button>
+    <button id="edit" type="button" class="ghost2">לתקן פרט</button>
+    <div id="msg2" role="status"></div>
+  </section>
+
+  <section id="done" class="card ok" hidden>
+    <h2 class="ch">✓ נשמר בטבלה</h2>
+    <dl id="doneSum"></dl>
+    <button id="undo2" type="button" class="ghost2">ביטול השורה הזו</button>
+  </section>
+
+  <h2>השורות האחרונות בטבלה</h2>
+  <table class="stack" id="recent"><thead><tr><th>תאריך</th><th>גידול</th><th>חלקה</th><th>מזרע</th><th>מים</th><th>דשן</th><th>ריסוסים</th><th>הערות</th></tr></thead><tbody></tbody></table>
+  <p class="small" id="src"></p>
+
+  <details id="formBox"><summary>הכנסה ידנית בכפתורים</summary>
 
   <form id="f" autocomplete="off">
     <div>
@@ -123,10 +156,7 @@ th{color:var(--mute);font-weight:600}
     <button id="save" type="submit" disabled>שמור שורה בטבלה</button>
     <div id="msg" role="status"></div>
   </form>
-
-  <h2>השורות האחרונות בטבלה</h2>
-  <table class="stack" id="recent"><thead><tr><th>תאריך</th><th>גידול</th><th>חלקה</th><th>מזרע</th><th>מים</th><th>דשן</th><th>ריסוסים</th><th>הערות</th></tr></thead><tbody></tbody></table>
-  <p class="small" id="src"></p>
+  </details>
 </main>
 <div id="toast" hidden><span id="toastText"></span><button id="undo" type="button">ביטול</button></div>
 
