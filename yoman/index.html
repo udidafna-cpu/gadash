@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f4d2e">
+<link rel="manifest" href="manifest.json">
+<title>יומן גידולים בקול</title>
+<meta name="description" content="אפליקציה בעברית לרישום עבודה בשדה ליומן גידולים: אומרים משפט אחד או לוחצים על כפתורים, והשורה נכנסת לגיליון Google עם תאריך, חלקה, גידול, מזרע, מים, דשן, ריסוסים והערות. כפתור מיקרופון גדול, טופס אישור לפני שמירה ורשימת השורות האחרונות. דומה ליומן שדה קולי או טופס דיווח חקלאי.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a13);--ink:light-dark(#14211a,#e8efe9);--mute:light-dark(#5b6b61,#9fb0a5);
+--field:light-dark(#1f4d2e,#1f4d2e);--fieldInk:#f4f8f2;--panel:light-dark(#f2f5f1,#17261c);--line:light-dark(#d5ddd6,#2b3d31);
+--corn:#f2c230;--cornInk:#1c1a0e;--warn:light-dark(#9a3b12,#ffb38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+header{background:var(--field);color:var(--fieldInk);padding:18px 16px 26px}
+header h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+#mode{display:inline-block;margin-top:10px;background:var(--corn);color:var(--cornInk);border-radius:6px;padding:2px 10px;font-size:14px;font-weight:700}
+main{max-width:640px;margin:0 auto;padding:0 16px 40px}
+.voice{background:var(--field);color:var(--fieldInk);margin:0 -16px;padding:0 16px 22px;display:grid;gap:12px;justify-items:center}
+#mic{width:132px;height:132px;border-radius:50%;border:0;background:var(--corn);color:var(--cornInk);font:800 20px Heebo,sans-serif;cursor:pointer;box-shadow:0 6px 0 #b98d12}
+#mic svg{width:44px;height:44px;display:block;margin:0 auto 4px}
+#mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none;outline:4px solid #fff}}
+#micState{font-size:15px;min-height:1.5em;text-align:center}
+#said{width:100%;min-height:76px;border-radius:10px;border:0;padding:10px 12px;font:16px/1.4 Heebo,sans-serif;background:#ffffff;color:#14211a;resize:vertical}
+.row2{display:flex;gap:8px;width:100%;flex-wrap:wrap}
+button{font:600 16px Heebo,sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--corn);outline-offset:2px}
+.ghost{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;min-height:44px;font-weight:600;background:transparent;color:inherit;border:2px solid currentColor;padding:0 14px}
+.hint{font-size:13px;opacity:.85;text-align:center;margin:0}
+form{display:grid;gap:16px;margin-top:20px}
+label,.lbl{font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+input,select{width:100%;font:16px Heebo,sans-serif;min-height:46px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);padding:0 14px;min-width:44px}
+.chip[aria-pressed=true]{background:var(--field);color:var(--fieldInk);border-color:var(--field)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pick{background:var(--panel);border-radius:12px;padding:12px;border:2px solid var(--corn)}
+.pick p{margin:0 0 8px;font-size:15px}
+#learn{background:var(--panel);border-radius:12px;padding:12px;display:grid;gap:8px}
+#learn label{display:flex;gap:8px;align-items:center;font-weight:500;margin:0}
+#learn input[type=checkbox]{width:22px;height:22px;min-height:0}
+#save{background:var(--field);color:var(--fieldInk);border:0;font-size:20px;font-weight:800;min-height:58px}
+#save:disabled{opacity:.5}
+#msg{min-height:1.5em;font-weight:600}
+#msg.err{color:var(--warn)}
+#toast{position:fixed;inset-inline:12px;bottom:14px;max-width:616px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#toast button{background:var(--corn);color:var(--cornInk);border:0;padding:0 16px}
+h2{font-size:20px;margin:30px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:start;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.small{font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>יומן גידולים</h1>
+  <p>אומרים משפט אחד, בודקים, ושומרים שורה בטבלה.</p>
+  <span id="mode" hidden>מצב בדיקה: נשמר בעותק של הטבלה</span>
+</header>
+<main>
+  <section class="voice">
+    <button id="mic" type="button" aria-label="דבר">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+      דבר
+    </button>
+    <div id="micState">למשל: "אתמול תירס סתיו מזרע 1 עד 3, 15 קוב, דשן 2 אוראן"</div>
+    <textarea id="said" placeholder="מה שנאמר יופיע כאן. אפשר גם להקליד, או ללחוץ על המיקרופון שבמקלדת."></textarea>
+        <div class="row2">
+      <button id="fill" class="ghost" type="button">מלא את הטופס מהטקסט</button>
+      <button id="clear" class="ghost" type="button">נקה</button>
+    </div>
+  </section>
+
+  <form id="f" autocomplete="off">
+    <div>
+      <label for="date">תאריך</label>
+      <input id="date" type="date" required>
+      <div class="chips" style="margin-top:8px">
+        <button type="button" class="chip" data-days="0">היום</button>
+        <button type="button" class="chip" data-days="-1">אתמול</button>
+        <button type="button" class="chip" data-days="-2">שלשום</button>
+      </div>
+    </div>
+
+    <div id="pickBox" class="pick" hidden>
+      <p>לא היה ברור לאיזו חלקה התכוונת. בחר:</p>
+      <div id="pickChips" class="chips"></div>
+    </div>
+
+    <div>
+      <label for="plot">חלקה וגידול</label>
+      <select id="plot" required><option value="">טוען חלקות…</option></select>
+    </div>
+
+    <div id="learn" hidden>
+      <label><input id="learnOn" type="checkbox"> לזכור את מה שאמרת כשם של החלקה הזו</label>
+      <input id="learnText" aria-label="השם שאמרת">
+    </div>
+
+    <div>
+      <span class="lbl">מזרע</span>
+      <div id="mazra" class="chips"></div>
+    </div>
+
+    <div class="two">
+      <div><label for="water">מים (קוב לדונם)</label><input id="water" inputmode="decimal"></div>
+      <div><label for="fert">דשן (יח')</label><input id="fert" inputmode="decimal"></div>
+    </div>
+    <div><label for="spray">ריסוסים</label><input id="spray"></div>
+    <div><label for="notes">הערות</label><input id="notes"></div>
+
+    <button id="save" type="submit" disabled>שמור שורה בטבלה</button>
+    <div id="msg" role="status"></div>
+  </form>
+
+  <h2>השורות האחרונות בטבלה</h2>
+  <table class="stack" id="recent"><thead><tr><th>תאריך</th><th>גידול</th><th>חלקה</th><th>מזרע</th><th>מים</th><th>דשן</th><th>ריסוסים</th><th>הערות</th></tr></thead><tbody></tbody></table>
+  <p class="small" id="src"></p>
+</main>
+<div id="toast" hidden><span id="toastText"></span><button id="undo" type="button">ביטול</button></div>
+
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
