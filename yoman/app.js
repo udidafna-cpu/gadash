@@ -122,7 +122,7 @@ function renderReview() {
 function showReview() { renderReview(); $('review').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
 // ---------- corrections: "the irrigation yesterday in X was not done because ..., moved to ..." ----------
-const FIX_RE = /לא\s*(בוצע|בוצעה|התבצע|התבצעה|יתבצע|תתבצע|נעשה|נעשתה|יבוצע|תבוצע|השקינו|דישנו|ריססנו)|תיקון|לתקן|תתקן|נדח|לדחות|תדחה|לבטל|בוטל|דחינו/;
+const FIX_RE = /לא\s*(בוצע|בוצעה|התבצע|התבצעה|יתבצע|תתבצע|נעשה|נעשתה|יבוצע|תבוצע|השקינו|דישנו|ריססנו)|תיקון|לתקן|תתקן|נדח|לדחות|תדחה|לבטל|בוטל|דחינו|דחיתי|אדחה|נדחה|העבר|עביר|אעביר|נעביר|הזז|להזיז|מזיז|אזיז|נזיז/;
 function isFix(t) { return FIX_RE.test(t); }
 const DAYW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
@@ -142,7 +142,7 @@ function dateMentions(t, today) {
 function parseFix(text) {
   const today = todayLocal();
   const ms = dateMentions(text, today);
-  const marked = m => /(נדח\S*|לדחות|(?:^|\s)ל-?|יתבצע|יבוצע|תתבצע|תבוצע|ייקבע|תאריך\s*חדש|במקום|נעשה|יהיה)\s*$/.test(text.slice(Math.max(0, m.start - 14), m.start));
+  const marked = m => /(נדח\S*|לדחות|דחי\S*|אדחה|\S*עביר\S*|\S*עבר\S*|\S*זיז\S*|הזז\S*|אותה|אותו|אותם|(?:^|\s)ל-?|יתבצע|יבוצע|תתבצע|תבוצע|ייקבע|תאריך\s*חדש|במקום|נעשה|יהיה)\s*$/.test(text.slice(Math.max(0, m.start - 14), m.start));
   let newM = ms.find(marked) || null;
   if (!newM && ms.length > 1) newM = ms[ms.length - 1];
   if (!newM && ms.length === 1 && ms[0].future && !/של\s*$/.test(text.slice(0, ms[0].start))) newM = ms[0];
@@ -191,6 +191,7 @@ function findRows(f) {
   };
   let idx = rows.map((r, i) => i).filter(i => test(rows[i], false));
   if (!idx.length) idx = rows.map((r, i) => i).filter(i => test(rows[i], true));
+  if (!idx.length && f.kind) { const k = f.kind; f.kind = null; idx = rows.map((r, i) => i).filter(i => test(rows[i], true)); f.kind = k; }
   return idx.reverse().slice(0, 6);
 }
 let fixSel = null, fixList = [], lastFix = null;
@@ -225,7 +226,7 @@ async function saveFix() {
   const oldDate = String(r[1] || '').slice(0, 10), oldNotes = String(r[8] || '');
   const nd = fromInput($('fixDate').value), reason = $('fixReason').value.trim();
   const newDate = nd ? P.fmtDate(nd) : '';
-  const tag = newDate ? 'נדחה מ-' + oldDate.slice(0, 5) + ' ל-' + newDate.slice(0, 5) : 'לא בוצע ב-' + oldDate.slice(0, 5);
+  const tag = newDate ? 'הועבר מ-' + oldDate.slice(0, 5) + ' ל-' + newDate.slice(0, 5) : 'לא בוצע ב-' + oldDate.slice(0, 5);
   const note = tag + (reason ? ' כי ' + reason : '') + (me ? ' (' + me + ')' : '');
   const notes = oldNotes ? oldNotes + ' | ' + note : note;
   $('fixSave').disabled = true; $('fixSave').textContent = 'שומר…'; $('fixMsg').textContent = '';
