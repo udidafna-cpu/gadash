@@ -62,6 +62,12 @@ dd.miss{color:var(--warn);font-weight:600}
 .big:disabled{opacity:.5}
 .ghost2{width:100%;margin-top:8px;background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 #msg2{min-height:1.4em;font-weight:600;margin-top:6px;color:var(--warn)}
+.rows{display:grid;gap:8px;margin-bottom:14px}
+.rowopt{text-align:start;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);padding:8px 12px;font-weight:500;line-height:1.35}
+.rowopt[aria-pressed=true]{border:3px solid var(--field);background:light-dark(#e9f6ec,#163a22);font-weight:700}
+#fixMsg{min-height:1.4em;font-weight:600;margin-top:6px;color:var(--warn)}
+#recent tbody tr{cursor:pointer}
+.tip{font-size:14px;color:var(--mute);margin:-2px 0 8px}
 details{margin-top:26px;border-top:1px solid var(--line);padding-top:10px}
 summary{font-weight:700;font-size:17px;cursor:pointer;min-height:44px;display:flex;align-items:center}
 h2{font-size:20px;margin:26px 0 8px}
@@ -103,13 +109,32 @@ th{color:var(--mute);font-weight:600}
     <div id="msg2" role="status"></div>
   </section>
 
+  <section id="fixCard" class="card" hidden>
+    <h2 class="ch">תיקון שורה בטבלה</h2>
+    <span class="lbl">איזו שורה לתקן?</span>
+    <div id="fixRows" class="rows"></div>
+    <label for="fixReason">למה לא בוצע?</label>
+    <input id="fixReason" placeholder="למשל: גשם, תקלה בראש מערכת">
+    <label for="fixDate" style="margin-top:12px">תאריך חדש</label>
+    <input id="fixDate" type="date">
+    <div class="chips" style="margin:8px 0 14px">
+      <button type="button" class="chip" data-fix="1">מחר</button>
+      <button type="button" class="chip" data-fix="2">מחרתיים</button>
+      <button type="button" class="chip" data-fix="">בלי תאריך חדש</button>
+    </div>
+    <button id="fixSave" type="button" class="big">שמור תיקון</button>
+    <button id="fixCancel" type="button" class="ghost2">סגור בלי לשנות</button>
+    <div id="fixMsg" role="status"></div>
+  </section>
+
   <section id="done" class="card ok" hidden>
-    <h2 class="ch">✓ נשמר בטבלה</h2>
+    <h2 class="ch" id="doneTitle">✓ נשמר בטבלה</h2>
     <dl id="doneSum"></dl>
     <button id="undo2" type="button" class="ghost2">ביטול השורה הזו</button>
   </section>
 
   <h2>השורות האחרונות בטבלה</h2>
+  <p class="tip">לחיצה על שורה פותחת תיקון. אפשר גם לומר: "ההשקיה של אתמול בבצל מחלה לא בוצעה כי ירד גשם, נדחתה למחר".</p>
   <table class="stack" id="recent"><thead><tr><th>תאריך</th><th>גידול</th><th>חלקה</th><th>מזרע</th><th>מים</th><th>דשן</th><th>ריסוסים</th><th>הערות</th></tr></thead><tbody></tbody></table>
   <p class="small" id="src"></p>
 

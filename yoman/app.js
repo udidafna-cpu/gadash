@@ -11,7 +11,7 @@ try {
   KEY = localStorage.getItem('yoman_key') || '';
 } catch (e) {}
 
-let plots = [], rows = [], mazraSel = new Set(), lastRow = null, spokenPick = false, parsed = null, ready = false;
+let me = '', plots = [], rows = [], mazraSel = new Set(), lastRow = null, spokenPick = false, parsed = null, ready = false;
 
 function todayLocal() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function toInput(d) { const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
@@ -64,6 +64,7 @@ function updateLearn() {
 // ---------- fill the form from a sentence ----------
 function applyParse(text) {
   if (!text.trim()) return;
+  if (isFix(text)) { applyFixText(text); return; }
   const r = P.parse(text, plots, todayLocal());
   parsed = r;
   $('date').value = toInput(r.date);
@@ -120,12 +121,150 @@ function renderReview() {
 }
 function showReview() { renderReview(); $('review').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
+// ---------- corrections: "the irrigation yesterday in X was not done because ..., moved to ..." ----------
+const FIX_RE = /לא\s*(בוצע|בוצעה|התבצע|התבצעה|יתבצע|תתבצע|נעשה|נעשתה|יבוצע|תבוצע|השקינו|דישנו|ריססנו)|תיקון|לתקן|תתקן|נדח|לדחות|תדחה|לבטל|בוטל|דחינו/;
+function isFix(t) { return FIX_RE.test(t); }
+const DAYW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+function addD(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+// every date said in the sentence, with a past and a future reading
+function dateMentions(t, today) {
+  const out = [], B = '(?<![\\u05d0-\\u05ea\\d])';
+  const add = (re, f) => { for (const m of t.matchAll(re)) { const r = f(m); if (r) out.push(Object.assign({ start: m.index, end: m.index + m[0].length }, r)); } };
+  add(/(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?/g, m => { const y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : today.getFullYear(); const d = new Date(y, +m[2] - 1, +m[1]); return { past: d, fut: d }; });
+  add(new RegExp(B + '[בל]?-?(\\d{1,2})\\s*[בל]?(' + MON.join('|') + ')', 'g'), m => { const d = new Date(today.getFullYear(), MON.indexOf(m[2]), +m[1]); return { past: d, fut: d }; });
+  add(new RegExp(B + '[בהל]?(?:יום\\s+)(' + DAYW.join('|') + ')(?:\\s+הבא)?', 'g'), m => { const di = DAYW.indexOf(m[1]); const back = (today.getDay() - di + 7) % 7, fwd = (di - today.getDay() + 7) % 7 || 7; return { past: addD(today, -back), fut: addD(today, fwd) }; });
+  add(new RegExp(B + '[בהל]?(מחרתיים|מחר|אתמול|שלשום|היום)(?![\\u05d0-\\u05ea])', 'g'), m => { const n = { 'מחרתיים': 2, 'מחר': 1, 'אתמול': -1, 'שלשום': -2, 'היום': 0 }[m[1]]; const d = addD(today, n); return { past: d, fut: d, future: n > 0 }; });
+  add(new RegExp(B + '(?:בעוד|עוד)\\s+(\\d+|יומיים|שבוע)\\s*(?:ימים)?', 'g'), m => { const n = m[1] === 'יומיים' ? 2 : m[1] === 'שבוע' ? 7 : +m[1]; const d = addD(today, n); return { past: d, fut: d, future: true }; });
+  out.sort((a, b) => a.start - b.start);
+  return out.filter((m, i) => !out.some((o, j) => j !== i && o.start <= m.start && o.end >= m.end && (o.end - o.start) > (m.end - m.start)));
+}
+function parseFix(text) {
+  const today = todayLocal();
+  const ms = dateMentions(text, today);
+  const marked = m => /(נדח\S*|לדחות|(?:^|\s)ל-?|יתבצע|יבוצע|תתבצע|תבוצע|ייקבע|תאריך\s*חדש|במקום|נעשה|יהיה)\s*$/.test(text.slice(Math.max(0, m.start - 14), m.start));
+  let newM = ms.find(marked) || null;
+  if (!newM && ms.length > 1) newM = ms[ms.length - 1];
+  if (!newM && ms.length === 1 && ms[0].future && !/של\s*$/.test(text.slice(0, ms[0].start))) newM = ms[0];
+  const origM = ms.find(m => m !== newM) || null;
+  if (origM && origM.future) origM.past = origM.fut;
+  // reason: after כי / בגלל / עקב, cut before the new date or a postpone word
+  let reason = '';
+  const rm = text.match(/(?:כי|בגלל|עקב|מפני\s*ש?)\s+(.+)$/);
+  if (rm) {
+    reason = rm[1];
+    for (const m of ms) { const seg = text.slice(m.start, m.end); const k = reason.indexOf(seg); if (k >= 0) reason = reason.slice(0, k); }
+    reason = reason.split(/\s(?=ו?(?:נדח|ייקבע|יתבצע|יבוצע|תאריך|במקום|לכן))/)[0].replace(/[\s,.\-ו]+$/, '').replace(/\s+ל-?$/, '').trim();
+  }
+  // what the row is: plot, crop, date and kind of work
+  let rest = text;
+  if (newM) rest = rest.slice(0, newM.start) + ' ' + rest.slice(newM.end);
+  if (rm) rest = rest.replace(rm[0], ' ');
+  rest = rest.replace(FIX_RE, ' ');
+  const p = P.parse(rest, plots, today);
+  const origDate = origM ? origM.past : (p.dateSaid ? p.date : null);
+  const kind = /השקי|מים|השקנו/.test(text) ? 5 : /דשן|דישון|דישנו/.test(text) ? 6 : /ריסוס|ריסס/.test(text) ? 7 : /זריע|זרענו/.test(text) ? 'sow' : null;
+  return { cands: p.candidates, origDate, newDate: newM ? newM.fut : null, reason, kind };
+}
+function rowText(r) {
+  const parts = [String(r[1] || '').slice(0, 10), [r[2], r[3]].filter(x => String(x || '').trim()).join(' · ')];
+  if (r[4]) parts.push('מזרע ' + r[4]);
+  if (r[5]) parts.push('מים ' + r[5]);
+  if (r[6]) parts.push('דשן ' + r[6]);
+  if (r[7]) parts.push(r[7]);
+  if (r[8]) parts.push(r[8]);
+  return parts.filter(Boolean).join(' · ');
+}
+function findRows(f) {
+  const want = f.cands.map(i => plots[i]);
+  const same = d => P.fmtDate(d);
+  const test = (r, loose) => {
+    if (!String(r[1] || '').trim()) return false;
+    if (f.origDate && String(r[1]).slice(0, 10) !== same(f.origDate)) return false;
+    if (want.length) {
+      const pl = String(r[3] || '').trim(), cr = String(r[2] || '').trim();
+      if (!want.some(w => w.plot === pl || (loose && !pl && w.crop === cr))) return false;
+    }
+    if (f.kind === 'sow' && !/זריע/.test(r[8] || '')) return false;
+    if (typeof f.kind === 'number' && f.kind === 7 ? !(r[7] || /ריסוס/.test(r[8] || '')) : (typeof f.kind === 'number' && !String(r[f.kind] || '').trim())) return false;
+    return true;
+  };
+  let idx = rows.map((r, i) => i).filter(i => test(rows[i], false));
+  if (!idx.length) idx = rows.map((r, i) => i).filter(i => test(rows[i], true));
+  return idx.reverse().slice(0, 6);
+}
+let fixSel = null, fixList = [], lastFix = null;
+function openFix(list, reason, newDate, note) {
+  fixList = list; fixSel = list.length === 1 ? list[0] : null;
+  $('fixReason').value = reason || '';
+  $('fixDate').value = newDate ? toInput(newDate) : '';
+  $('fixMsg').textContent = note || '';
+  drawFixRows();
+  $('review').hidden = true; $('done').hidden = true; $('fixCard').hidden = false;
+  $('fixCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function drawFixRows() {
+  const box = $('fixRows'); box.textContent = '';
+  if (!fixList.length) { const p = document.createElement('p'); p.textContent = 'לא מצאתי שורה מתאימה. אפשר ללחוץ על שורה ברשימה למטה.'; box.append(p); }
+  fixList.forEach(i => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rowopt';
+    b.textContent = rowText(rows[i]); b.setAttribute('aria-pressed', fixSel === i);
+    b.onclick = () => { fixSel = i; drawFixRows(); };
+    box.append(b);
+  });
+  $('fixSave').disabled = !(ready && fixSel != null);
+}
+function applyFixText(text) {
+  const f = parseFix(text);
+  const list = findRows(f);
+  openFix(list, f.reason, f.newDate, list.length > 1 ? 'מצאתי כמה שורות. בחר את הנכונה.' : '');
+}
+async function saveFix() {
+  if (fixSel == null) return;
+  const r = rows[fixSel], sheetRow = fixSel + 2;
+  const oldDate = String(r[1] || '').slice(0, 10), oldNotes = String(r[8] || '');
+  const nd = fromInput($('fixDate').value), reason = $('fixReason').value.trim();
+  const newDate = nd ? P.fmtDate(nd) : '';
+  const tag = newDate ? 'נדחה מ-' + oldDate.slice(0, 5) + ' ל-' + newDate.slice(0, 5) : 'לא בוצע ב-' + oldDate.slice(0, 5);
+  const note = tag + (reason ? ' כי ' + reason : '') + (me ? ' (' + me + ')' : '');
+  const notes = oldNotes ? oldNotes + ' | ' + note : note;
+  $('fixSave').disabled = true; $('fixSave').textContent = 'שומר…'; $('fixMsg').textContent = '';
+  try {
+    await api({ action: 'fix', row: sheetRow, expectPlot: String(r[3] || '').trim(), expectDate: oldDate, date: newDate, notes });
+    lastFix = { row: sheetRow, plot: String(r[3] || '').trim(), oldDate, oldNotes, newDate: newDate || oldDate, notes, i: fixSel };
+    lastRow = null;
+    r[1] = newDate || oldDate; r[8] = notes;
+    $('doneTitle').textContent = '✓ התיקון נשמר בטבלה';
+    dl($('doneSum'), [['שורה בטבלה', String(sheetRow)], ['חלקה', [r[2], r[3]].filter(Boolean).join(' · ')], ['תאריך', newDate ? oldDate + ' ← ' + newDate : oldDate + ' (לא בוצע)'], ['הערות', notes]]);
+    $('fixCard').hidden = true; $('done').hidden = false; drawRecent();
+    $('done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('micState').textContent = 'התיקון נשמר. לחץ דבר לשורה הבאה.';
+  } catch (e) {
+    $('fixMsg').textContent = e.message === 'changed' ? 'השורה השתנתה בטבלה בינתיים. טוען מחדש, נסה שוב.' : 'התיקון לא נשמר: ' + e.message;
+    if (e.message === 'changed') { $('fixCard').hidden = true; load(); }
+  }
+  $('fixSave').textContent = 'שמור תיקון'; drawFixRows();
+}
+async function undoFix() {
+  const f = lastFix; if (!f) return;
+  try {
+    await api({ action: 'fix', row: f.row, expectPlot: f.plot, expectDate: f.newDate, date: f.oldDate, notes: f.oldNotes });
+    rows[f.i][1] = f.oldDate; rows[f.i][8] = f.oldNotes; lastFix = null;
+    $('done').hidden = true; drawRecent(); $('micState').textContent = 'התיקון בוטל, השורה חזרה למה שהייתה.';
+  } catch (e) { msg('לא הצלחתי לבטל את התיקון: ' + e.message, true); }
+}
+$('fixSave').onclick = saveFix;
+$('fixCancel').onclick = () => { $('fixCard').hidden = true; };
+document.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => { $('fixDate').value = b.dataset.fix ? toInput(addD(todayLocal(), +b.dataset.fix)) : ''; });
+
 // ---------- table ----------
 function drawRecent() {
   const tb = document.querySelector('#recent tbody'); tb.textContent = '';
-  rows.slice(-6).reverse().forEach(r => {
+  rows.map((r, i) => i).filter(i => String(rows[i][1] || '').trim()).slice(-6).reverse().forEach(i => {
+    const r = rows[i];
     const tr = document.createElement('tr');
-    [1, 2, 3, 4, 5, 6, 7, 8].forEach(c => { const td = document.createElement('td'); td.textContent = r[c] ?? ''; tr.append(td); });
+    tr.onclick = () => openFix([i], '', null, '');
+    [1, 2, 3, 4, 5, 6, 7, 8].forEach(c => { const td = document.createElement('td'); td.textContent = c === 1 ? String(r[c] ?? '').slice(0, 10) : (r[c] ?? ''); tr.append(td); });
     tb.append(tr);
   });
 }
@@ -135,7 +274,7 @@ async function load() {
   try {
     const j = await (await fetch(SCRIPT_URL + '?key=' + encodeURIComponent(KEY))).json();
     if (!j.ok) throw new Error(j.err === 'key' ? 'קוד הגישה לא נכון' : j.err);
-    plots = j.plots || []; rows = j.rows || [];
+    plots = j.plots || []; rows = j.rows || []; me = j.who || '';
     $('mode').hidden = !j.test;
     fillPlots(); drawRecent(); ready = true;
     $('src').textContent = 'מחובר לטבלה' + (j.test ? ' (עותק לבדיקה)' : '') + '. ' + plots.length + ' חלקות ברשימה.';
@@ -169,6 +308,7 @@ $('f').addEventListener('submit', async ev => {
     }
     rows.push(row.map(String));
     if (false) $('toastText').textContent = 'נשמר בשורה ' + j.row + ': ' + p.crop + ' · ' + p.plot + ', ' + row[1];
+    $('doneTitle').textContent = '✓ נשמר בטבלה'; lastFix = null;
     dl($('doneSum'), [['שורה בטבלה', String(j.row)], ['תאריך', row[1]], ['חלקה', p.crop + ' · ' + p.plot]].concat(row[4] ? [['מזרע', row[4]]] : [], row[5] !== '' ? [['מים', row[5] + ' קוב לדונם']] : [], row[6] !== '' ? [['דשן', row[6] + ' יח\'']] : [], row[7] ? [['ריסוס', row[7]]] : [], row[8] ? [['הערות', row[8]]] : []));
     resetForm(); msg(''); drawRecent();
     $('review').hidden = true; $('done').hidden = false; $('done').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -199,7 +339,7 @@ $('date').onchange = () => { check(); if (!$('review').hidden) renderReview(); }
 ['water', 'fert', 'spray', 'notes'].forEach(id => $(id).addEventListener('input', () => { if (!$('review').hidden) renderReview(); }));
 $('save2').onclick = () => $('f').requestSubmit();
 $('edit').onclick = () => { $('formBox').open = true; $('formBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-$('undo2').onclick = () => $('undo').click();
+$('undo2').onclick = () => { if (lastFix) undoFix(); else $('undo').click(); };
 $('fill').onclick = () => applyParse($('said').value);
 $('clear').onclick = () => { resetForm(); msg(''); };
 
