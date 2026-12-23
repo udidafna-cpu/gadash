@@ -88,6 +88,19 @@ function applyParse(text) {
 function onPlot() { drawMazra(); updateLearn(); check(); if (!$('review').hidden) renderReview(); }
 function check() { $('save').disabled = !(ready && $('plot').value !== '' && fromInput($('date').value)); }
 
+// ---------- a spray said alone joins that day's irrigation row ----------
+function mergeTarget() {
+  const pi = $('plot').value, d = fromInput($('date').value);
+  if (pi === '' || !d || !$('spray').value.trim()) return -1;
+  if ($('water').value.trim() || $('fert').value.trim() || mazraSel.size) return -1;
+  const ds = P.fmtDate(d), plot = plots[+pi].plot;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const r = rows[i];
+    if (String(r[1] || '').slice(0, 10) === ds && String(r[3] || '').trim() === plot && String(r[5] || '').trim()) return i;
+  }
+  return -1;
+}
+
 // ---------- review card ----------
 function dl(box, pairs) {
   box.textContent = '';
@@ -110,6 +123,8 @@ function renderReview() {
   if ($('fert').value) pairs.push(['דשן', $('fert').value + ' יח\'']);
   if ($('spray').value) pairs.push(['ריסוס', $('spray').value]);
   if ($('notes').value) pairs.push(['הערות', $('notes').value]);
+  const mi = mergeTarget();
+  if (mi >= 0) pairs.push(['יצטרף', 'לשורת ההשקיה של אותו יום (שורה ' + (mi + 2) + ')']);
   dl($('sum'), pairs);
   const rc = $('revChips'); rc.textContent = '';
   let opts = parsed && parsed.candidates.length > 1 && pi === '' ? parsed.candidates : (pi === '' ? plots.map((_, i) => i) : []);
@@ -249,9 +264,11 @@ async function saveFix() {
 async function undoFix() {
   const f = lastFix; if (!f) return;
   try {
-    await api({ action: 'fix', row: f.row, expectPlot: f.plot, expectDate: f.newDate, date: f.oldDate, notes: f.oldNotes });
-    rows[f.i][1] = f.oldDate; rows[f.i][8] = f.oldNotes; lastFix = null;
-    $('done').hidden = true; drawRecent(); $('micState').textContent = 'התיקון בוטל, השורה חזרה למה שהייתה.';
+    const body = { action: 'fix', row: f.row, expectPlot: f.plot, expectDate: f.newDate, date: f.oldDate, notes: f.oldNotes };
+    if (f.oldSpray !== undefined) body.spray = f.oldSpray;
+    await api(body);
+    rows[f.i][1] = f.oldDate; rows[f.i][8] = f.oldNotes; if (f.oldSpray !== undefined) rows[f.i][7] = f.oldSpray; lastFix = null;
+    $('done').hidden = true; drawRecent(); $('micState').textContent = 'בוטל, השורה חזרה למה שהייתה.';
   } catch (e) { msg('לא הצלחתי לבטל את התיקון: ' + e.message, true); }
 }
 $('fixSave').onclick = saveFix;
@@ -300,6 +317,28 @@ $('f').addEventListener('submit', async ev => {
   const p = plots[+pi];
   const row = [monthCell(d), P.fmtDate(d), p.crop, p.plot, [...mazraSel].sort((a, b) => a - b).join(','), num($('water').value), num($('fert').value), $('spray').value.trim(), $('notes').value.trim()];
   $('save').disabled = true; $('save2').disabled = true; $('save2').textContent = 'שומר…'; msg('שומר…');
+  const mi = mergeTarget();
+  if (mi >= 0) {
+    const t = rows[mi], sheetRow = mi + 2, oldDate = String(t[1] || '').slice(0, 10), oldSpray = String(t[7] || ''), oldNotes = String(t[8] || '');
+    const spray = oldSpray ? oldSpray + ' + ' + row[7] : row[7];
+    const add = [row[8], me && me !== String(t[9] || '') ? 'ריסוס: ' + me : ''].filter(Boolean).join(' ');
+    const notes = add ? (oldNotes ? oldNotes + ' | ' + add : add) : oldNotes;
+    try {
+      await api({ action: 'fix', row: sheetRow, expectPlot: String(t[3] || '').trim(), expectDate: oldDate, date: '', spray, notes });
+      lastFix = { row: sheetRow, plot: String(t[3] || '').trim(), oldDate, oldNotes, oldSpray, newDate: oldDate, notes, i: mi };
+      lastRow = null; t[7] = spray; t[8] = notes;
+      $('doneTitle').textContent = '✓ הריסוס צורף לשורת ההשקיה';
+      dl($('doneSum'), [['שורה בטבלה', String(sheetRow)], ['תאריך', oldDate], ['חלקה', p.crop + ' · ' + p.plot], ['מים', String(t[5]) + ' קוב לדונם'], ['ריסוס', spray]].concat(notes ? [['הערות', notes]] : []));
+      resetForm(); msg(''); drawRecent();
+      $('review').hidden = true; $('done').hidden = false; $('done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('micState').textContent = 'נשמר. לחץ דבר לשורה הבאה.';
+    } catch (e) {
+      const m = e.message === 'changed' ? 'השורה השתנתה בטבלה בינתיים. טוען מחדש, נסה שוב.' : 'הריסוס לא נשמר: ' + e.message;
+      msg(m, true); $('msg2').textContent = m; if (e.message === 'changed') load();
+    }
+    $('save2').textContent = 'שמור בטבלה'; check(); if (!$('review').hidden) $('save2').disabled = $('save').disabled;
+    return;
+  }
   try {
     const j = await api({ action: 'append', row });
     lastRow = j.row;
