@@ -24,6 +24,20 @@
       .split(/\s+/)
       .filter(Boolean);
   }
+  function digitize(toks) {
+    const out = [];
+    for (let i = 0; i < toks.length; i++) {
+      let t = toks[i], pre = '';
+      if (/^\d/.test(t) || wordNum(t) == null) {
+        if (/^[בל]/.test(t) && t.length > 2 && wordNum(t.slice(1)) != null && t.slice(1) !== 'חצי') { pre = t[0]; t = t.slice(1); }
+        else { out.push(toks[i]); continue; }
+      }
+      const n = readNum([t].concat(toks.slice(i + 1)), 0);
+      if (!n) { out.push(toks[i]); continue; }
+      out.push(pre + String(n.value)); i += n.len - 1;
+    }
+    return out;
+  }
 
   function lev(a, b) {
     if (Math.abs(a.length - b.length) > 1) return 2;
@@ -205,7 +219,9 @@
     return idx;
   }
 
+  const GENERIC = /^[בלה]?חלק(ה|ות)$/;
   function findPlot(toks, used, plots) {
+    toks.forEach((t, i) => { if (!used[i] && GENERIC.test(base(t))) used[i] = 2; });
     let best = [], bestScore = 0, bestIdx = null;
     plots.forEach((p, pi) => {
       for (const name of namesOf(p)) {
@@ -213,7 +229,8 @@
         if (!nt.length) continue;
         const idx = matchName(nt, toks, used);
         if (!idx) continue;
-        const score = nt.length * 100 + name.length;
+        const exact = nt.filter((w, k) => base(w) === base(toks[idx[k]]) || base(w) === stripPrefix(base(toks[idx[k]]))).length;
+        const score = exact * 1000 + nt.length * 100 + name.length;
         if (score > bestScore) { bestScore = score; best = [pi]; bestIdx = idx; }
         else if (score === bestScore && !best.includes(pi)) best.push(pi);
       }
@@ -274,13 +291,13 @@
     let raw = String(text || '');
     const res = { date: today, dateSaid: false, candidates: [], plotExact: false, plotWords: [], mazra: [], mazraAll: false,
       water: null, fert: null, spray: '', notes: '', leftover: [] };
-    let toks = tokenize(raw);
+    let toks = digitize(tokenize(raw));
     let used = toks.map(() => 0);
 
     const d = findDate(raw, toks, used, today);
     if (d) {
       res.date = d.date; res.dateSaid = true;
-      if (d.raw) { raw = raw.replace(d.raw, ' '); toks = tokenize(raw); used = toks.map(() => 0); }
+      if (d.raw) { raw = raw.replace(d.raw, ' '); toks = digitize(tokenize(raw)); used = toks.map(() => 0); }
     }
     const p = findPlot(toks, used, plots || []);
     res.candidates = p.candidates; res.plotExact = p.exact; res.plotWords = p.words;
@@ -316,7 +333,7 @@
       const n = readNum(toks, i);
       if (n) {
         const nk = kwOf(toks[i + n.len] || '');
-        if (mode === 'mazra' && res.mazra.length && /^(waterUnit|fertUnit|water|fert)$/.test(nk || '')) mode = null;
+        if (mode === 'mazra' && res.mazra.length && /^(waterUnit|fertUnit)$/.test(nk || '')) mode = null;
         if (mode === 'mazra') {
           if (!res.mazra.includes(n.value)) res.mazra.push(n.value);
           i += n.len - 1; continue;
